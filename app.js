@@ -247,7 +247,7 @@ $('share').addEventListener('click', async () => {
   $('picture-img').src = $('picture-save').href = URL.createObjectURL(picture);
   $('picture-img').alt = `${lines.map((l) => l.text).join(', ')}`;
   $('picture-share').hidden = !android && !navigator.canShare?.({ files: [picture] });
-  $('picture-save').hidden = Boolean(android);
+  $('picture-save').hidden = Boolean(android || globalThis.claude); // Claude pages block downloads
   $('picture').showModal();
 });
 $('picture-share').addEventListener('click', () => {
