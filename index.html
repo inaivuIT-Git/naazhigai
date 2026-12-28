@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>நாழிகை</title>
+<meta name="claude:search" content="Tamil analogue clock that divides one day into 60 நாழிகை (nazhigai), drawn as a 60-slice pie in the colours of the sky. An inner dial shows 24 நிமிடம் and blinking நொடி dots, and a pointer reads விநாடி. Choose a 6:00 AM or sunrise start and Tamil or ordinary numerals, or tap a slice to see its regular time. Also called a nazhigai or nazhikai clock.">
+<meta name="description" content="Tamil analogue clock: one day is 60 நாழிகை.">
+<meta name="theme-color" content="#f3f6f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="நாழிகை">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <svg id="dial" viewBox="-206 -206 412 412" role="img" aria-label="நாழிகை கடிகாரம்">
+    <g id="wedges"></g>
+    <g id="ticks"></g>
+    <g id="numbers"></g>
+    <g id="hours"></g>
+    <path id="hand-nazhigai" class="hand" d="M-6 -86 L0 -146 L6 -86 Z"/>
+    <g id="hand-vinadi"><path class="hand" d="M-1.5 -80 L-1.5 -132 L1.5 -132 L1.5 -80 Z"/><circle class="hand" cy="-136" r="5"/></g>
+    <circle id="inner" r="84"/>
+    <g id="seconds"></g>
+    <g id="minutes"></g>
+    <path id="hand-minute" class="hand" d="M-3 12 L-3 -30 L0 -39 L3 -30 L3 12 Z"/>
+    <circle class="hand" r="6"/>
+  </svg>
+
+  <section class="readout">
+    <p id="time" class="time"></p>
+    <p id="vinadi" class="vinadi"></p>
+    <p id="sub" class="sub"></p>
+    <p id="slice" class="slice" aria-live="polite"></p>
+  </section>
+
+  <form class="settings">
+    <fieldset>
+      <legend>நாள் தொடக்கம் <span lang="en">Day starts at</span></legend>
+      <label><input type="radio" name="start" value="fixed"><span>காலை 6:00</span></label>
+      <label><input type="radio" name="start" value="sunrise"><span>சூரிய உதயம்</span></label>
+    </fieldset>
+    <fieldset>
+      <legend>எண்கள் <span lang="en">Numerals</span></legend>
+      <label><input type="radio" name="digits" value="tamil"><span>௧ ௨ ௩</span></label>
+      <label><input type="radio" name="digits" value="latin"><span>1 2 3</span></label>
+    </fieldset>
+    <label id="city-row" class="city" hidden>
+      <span class="city-label">இடம் <span lang="en">Place</span></span>
+      <select id="city" name="city"><option value="">எனது இடம் (my location)</option></select>
+    </label>
+    <p id="note" class="note" role="status" lang="en"></p>
+  </form>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
