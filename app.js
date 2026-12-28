@@ -1,4 +1,4 @@
-import { NAZHIGAI_MS, fixedStart, sunriseStart, nazhigaiAt, tamilDigits } from './nazhigai.js';
+import { NAZHIGAI_MS, JAAMAM, JAAMAM_NAZHIGAI, fixedStart, sunriseStart, nazhigaiAt, tamilDigits } from './nazhigai.js';
 
 const $ = (id) => document.getElementById(id);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -57,6 +57,14 @@ const wedges = Array.from({ length: 60 }, (_, i) => {
   return el;
 });
 
+// ஜாமம் borders and short names (பகல் ௧ … இரவு ௪) across the pie.
+const jaamams = JAAMAM.map((_, i) => {
+  const at = i * JAAMAM_NAZHIGAI, [x1, y1] = point(at, 84), [x2, y2] = point(at, PIE_R);
+  add($('jaamam'), 'line', { x1, y1, x2, y2 });
+  const [x, y] = point(at + JAAMAM_NAZHIGAI / 2, 118);
+  return add($('jaamam'), 'text', { x, y });
+});
+
 const numbers = Array.from({ length: 12 }, (_, i) => {
   const n = (i + 1) * 5, [x, y] = point(n, 172);
   return { n, el: add($('numbers'), 'text', { x, y }) };
@@ -109,6 +117,11 @@ function paintSlow(now = new Date(), start = dayStart(now), t = nazhigaiAt(now, 
     el.removeAttribute('opacity');
   });
   [...numbers, ...minuteNumbers].forEach(({ n, el }) => { el.textContent = num(n); });
+  jaamams.forEach((el, i) => {
+    el.textContent = `${i < 4 ? 'பகல்' : 'இரவு'} ${num(i % 4 + 1)}`;
+    el.classList.toggle('now', i === t.jaamam);
+  });
+  $('jaamam-name').textContent = JAAMAM[t.jaamam];
   drawHours(start);
   $('time').textContent = `${num(t.nazhigai)} நாழிகை ${num(t.minute)} நிமிடம் ${num(t.second)} நொடி`;
   $('vinadi').textContent = `${num(t.nazhigai)} நாழிகை ${num(t.vinadi)} விநாடி`;

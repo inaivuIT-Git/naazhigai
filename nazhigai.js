@@ -7,6 +7,11 @@ const DAY_MS = 60 * NAZHIGAI_MS;
 // The six சிறுபொழுது, 10 நாழிகை each, counted from sunrise.
 export const POZHUTHU = ['காலை', 'நண்பகல்', 'எற்பாடு', 'மாலை', 'யாமம்', 'வைகறை'];
 
+// Eight ஜாமம் of 7.5 நாழிகை (3 hours): four by day, then four by night.
+export const JAAMAM_NAZHIGAI = 7.5;
+export const JAAMAM = ['பகல்', 'இரவு'].flatMap((half) =>
+  ['முதல்', 'இரண்டாம்', 'மூன்றாம்', 'நான்காம்'].map((nth) => `${half} ${nth} ஜாமம்`));
+
 /** Most recent 6:00 AM local time at or before `now`. */
 export function fixedStart(now) {
   const s = new Date(now);
@@ -55,6 +60,7 @@ export function nazhigaiAt(now, start) {
     vinadi: Math.floor(ms / 24000) % 60,
     second: Math.floor(Math.max(now - start, 0) / 1000) % 60,
     pozhuthu: POZHUTHU[Math.floor(nazhigai / 10)],
+    jaamam: Math.floor(total / JAAMAM_NAZHIGAI),
     isNight: nazhigai >= 30,
   };
 }

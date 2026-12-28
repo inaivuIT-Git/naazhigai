@@ -17,6 +17,10 @@ main {
 #wedges path { stroke: var(--paper); stroke-width: .8; cursor: pointer; transition: opacity .4s; }
 #wedges path.ahead { opacity: .3; }
 #wedges path.picked { stroke: var(--ink); stroke-width: 2.4; }
+#jaamam { pointer-events: none; }
+#jaamam line { stroke: var(--ink); stroke-width: 2; }
+#jaamam text { font-size: 12px; font-weight: 600; fill: var(--ink); stroke: var(--paper); stroke-width: 3.5; stroke-linejoin: round; paint-order: stroke; }
+#jaamam text.now { font-size: 14px; font-weight: 750; }
 #ticks line { stroke: var(--ink); stroke-width: 1; }
 #ticks line.major { stroke-width: 2.6; }
 #numbers text { fill: var(--ink); font-size: 15px; font-weight: 650; }
@@ -33,6 +37,7 @@ text { text-anchor: middle; dominant-baseline: central; }
 .readout { text-align: center; }
 .time { font-size: clamp(1.1rem, 5.2vw, 1.9rem); font-weight: 650; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .vinadi { line-height: 1.6; font-weight: 600; font-variant-numeric: tabular-nums; }
+.jaamam-name { line-height: 1.6; font-weight: 600; }
 .sub { color: var(--soft); line-height: 1.6; font-variant-numeric: tabular-nums; }
 .slice { min-height: 1.7em; line-height: 1.7; font-weight: 600; }
 

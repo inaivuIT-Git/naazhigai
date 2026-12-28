@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fixedStart, sunriseStart, nazhigaiAt, tamilDigits } from './nazhigai.js';
+import { fixedStart, sunriseStart, nazhigaiAt, tamilDigits, JAAMAM } from './nazhigai.js';
 
 const at = (h, m = 0, s = 0) => {
   const now = new Date(2026, 11, 28, h, m, s);
@@ -28,6 +28,16 @@ test('நிமிடம், நொடி and pozhuthu', () => {
   assert.equal(at(5).pozhuthu, 'வைகறை');
   assert.equal(at(17, 59).isNight, false);
   assert.equal(at(18).isNight, true);
+});
+
+test('eight ஜாமம் of three hours', () => {
+  assert.equal(JAAMAM.length, 8);
+  assert.equal(JAAMAM[at(6).jaamam], 'பகல் முதல் ஜாமம்');
+  assert.equal(at(8, 59, 59).jaamam, 0);
+  assert.equal(at(9).jaamam, 1);
+  assert.equal(JAAMAM[at(17, 59).jaamam], 'பகல் நான்காம் ஜாமம்');
+  assert.equal(JAAMAM[at(18).jaamam], 'இரவு முதல் ஜாமம்');
+  assert.equal(at(5, 59, 59).jaamam, 7);
 });
 
 test('Chennai sunrise is about 6:29 IST in late December', () => {

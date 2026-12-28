@@ -5,6 +5,7 @@ A Tamil analogue clock. One turn of the dial is a full day: 60 நாழிக�
 - 1 நாழிகை = 24 நிமிடம், so 1 hour = 2.5 நாழிகை
 - 1 நிமிடம் = 60 நொடி (ordinary minutes and seconds)
 - 1 நாழிகை = 60 விநாடி (traditional), so 1 விநாடி = 24 நொடி
+- 1 ஜாமம் = 7.5 நாழிகை = 3 hours: four by day (பகல்), four by night (இரவு)
 
 The outer pie shows நாழிகை with ordinary hours around it. The inner dial has a hand for the
 24 நிமிடம் and a ring of 60 dots, where the current நொடி blinks. The
