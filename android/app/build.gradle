@@ -1,0 +1,57 @@
+// நாழிகை for Android: the same web clock, packed inside the app so it works without internet,
+// plus a native home-screen widget.
+plugins { id "com.android.application" }
+
+def keystorePath = project.findProperty("keystorePath")
+def webDir = layout.buildDirectory.dir("webassets")
+
+android {
+    namespace "com.inaivuit.naazhigai"
+    compileSdk 36
+    defaultConfig {
+        applicationId "com.inaivuit.naazhigai"
+        minSdk 24
+        targetSdk 36
+        versionCode((project.findProperty("versionCode") ?: "1") as Integer)
+        versionName(project.findProperty("versionName") ?: "1.0")
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+    signingConfigs {
+        release {
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storePassword project.findProperty("keystorePassword")
+                keyAlias project.findProperty("keyAlias")
+                keyPassword project.findProperty("keyPassword")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Without a release key this is signed with a throwaway key: for trying out only,
+            // because Android installs updates only when they carry the same key.
+            signingConfig keystorePath ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    sourceSets { main { assets.srcDir webDir } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// The website's own files are the single source for the app's screens.
+def copyWeb = tasks.register("copyWeb", Copy) {
+    from(rootDir.parentFile) { include "*.html", "*.css", "*.js", "icon.svg", "icon-180.png", "vendor/**"; exclude "sw.js" }
+    into webDir.map { it.dir("web") }
+}
+tasks.named("preBuild") { dependsOn copyWeb }
+
+dependencies {
+    implementation "androidx.webkit:webkit:1.12.1"
+    implementation "androidx.core:core:1.13.1"
+    testImplementation "junit:junit:4.13.2"
+    androidTestImplementation "androidx.test:runner:1.6.2"
+    androidTestImplementation "androidx.test.ext:junit:1.2.1"
+}

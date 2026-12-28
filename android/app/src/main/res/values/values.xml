@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">நாழிகை</string>
+    <string name="widget_name">நாழிகை கடிகாரம்</string>
+    <string name="widget_about">The current நாழிகை and ஜாமம் on your home screen</string>
+    <color name="paper">#F3F6F4</color>
+    <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+    </style>
+</resources>

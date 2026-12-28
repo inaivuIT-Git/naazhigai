@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PALETTES, TITLE_MAX, cleanSettings, colourAt, defaults } from './settings.js';
+import { DEFAULT_CITY, PLACES, findCity } from './places.js';
 import { FACES } from './faces.js';
 
 test('no saved data, or damaged data, gives the defaults', () => {
@@ -19,9 +20,25 @@ test('settings saved by the first version still load', () => {
   assert.equal(s.face, 'wheel');
 });
 
-test('sunrise without a place falls back to 6 AM; long titles are cut', () => {
-  assert.equal(cleanSettings({ start: 'sunrise' }).start, 'fixed');
+test('a missing or impossible place becomes சென்னை; long titles are cut', () => {
+  for (const place of [undefined, null, {}, { lat: 'x', lng: 1 }, { lat: 95, lng: 0 }]) {
+    const s = cleanSettings({ start: 'sunrise', place });
+    assert.equal(s.start, 'sunrise');
+    assert.equal(s.city, DEFAULT_CITY);
+    assert.deepEqual(s.place, { lat: 13.08, lng: 80.27 });
+  }
+  assert.equal(cleanSettings({ place: { lat: 1, lng: 2 }, city: 'gone' }).city, '');
   assert.equal(cleanSettings({ title: 'x'.repeat(99) }).title.length, TITLE_MAX);
+});
+
+test('cities can be found in Tamil or English', () => {
+  assert.equal(findCity('salem'), 'சேலம் (Salem)');
+  assert.equal(findCity(' சேலம் '), 'சேலம் (Salem)');
+  assert.equal(findCity('சேலம் (Salem)'), 'சேலம் (Salem)');
+  assert.equal(findCity('kumbak'), 'கும்பகோணம் (Kumbakonam)');
+  assert.equal(findCity('tiru'), null); // several match
+  assert.equal(findCity(''), null);
+  for (const n in PLACES) assert.equal(findCity(n), n);
 });
 
 test('every palette covers the whole day', () => {
@@ -38,5 +55,5 @@ test('every face is a setting, a button and a function', () => {
 
 test('offline cache lists every script', () => {
   const sw = readFileSync(new URL('./sw.js', import.meta.url), 'utf8');
-  for (const f of ['app.js', 'nazhigai.js', 'faces.js', 'settings.js', 'style.css']) assert.ok(sw.includes(`'${f}'`));
+  for (const f of ['app.js', 'nazhigai.js', 'faces.js', 'settings.js', 'places.js', 'extras.js', 'panchang.js', 'vendor/astronomy.min.js', 'style.css', 'about.html']) assert.ok(sw.includes(`'${f}'`));
 });

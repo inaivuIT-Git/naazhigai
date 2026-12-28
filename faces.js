@@ -1,8 +1,10 @@
 // The clock faces. Each one is `(svg, ctx) => ({ paint, frame })`:
-//   paint(t, start, picked)  runs once a second, and after any change
+//   paint(t, picked)         runs once a second
 //   frame(t, ms)             runs every animation frame; ms is 0–999 within the second
-// ctx: { s: settings, num, colour(n), pick(i) }
-import { NAZHIGAI_MS, JAAMAM, JAAMAM_NAZHIGAI } from './nazhigai.js';
+// ctx: { s: settings, num, colour(n), pick(i), day, kaalam }
+//   day comes from dayAround(); kaalam is [{ key, name, a, b }] with a and b in நாழிகை.
+// A face is built again whenever a setting or the day changes.
+import { NAZHIGAI_MS, JAAMAM } from './nazhigai.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 function add(parent, tag, attrs = {}, text) {
@@ -32,8 +34,12 @@ const turn = (el, sixtieths) => el.setAttribute('transform', `rotate(${sixtieths
 const lit = (ms) => (ms < 500 ? 1 : 0.1);
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 
+/** ராகு காலம், எமகண்டம் and குளிகை as coloured bands. */
+const bands = (svg, kaalam, r0, r1) => kaalam.forEach(({ key, a, b }) =>
+  add(svg, 'path', { d: segment(a, b, r0, r1), class: `band ${key}` }));
+
 /** Day pie: 60 slices, with a small நிமிடம் dial inside. */
-function wheel(svg, { s, num, colour, pick }) {
+function wheel(svg, { s, num, colour, pick, day, kaalam }) {
   const R = 150;
   const pie = add(svg, 'g', { class: 'wedges' });
   const wedges = range(60).map((i) => {
@@ -43,12 +49,20 @@ function wheel(svg, { s, num, colour, pick }) {
     return el;
   });
   const jaamams = !s.jaamam ? [] : JAAMAM.map((_, i) => {
-    const at = i * JAAMAM_NAZHIGAI;
-    tick(svg, at, 84, R, 'jaamam-line');
-    return label(svg, at + JAAMAM_NAZHIGAI / 2, 118, `${i < 4 ? 'பகல்' : 'இரவு'} ${num(i % 4 + 1)}`, 'jaamam-text');
+    tick(svg, day.bounds[i], 84, R, 'jaamam-line');
+    return label(svg, (day.bounds[i] + day.bounds[i + 1]) / 2, 116, `${i < 4 ? 'பகல்' : 'இரவு'} ${num(i % 4 + 1)}`, 'jaamam-text');
   });
+  bands(svg, kaalam, 138, 149);
   for (let n = 5; n <= 60; n += 5) label(svg, n, 172, num(n), 'num');
-  const hours = add(svg, 'g');
+  if (s.regular) {
+    // Ordinary hours sit 2.5 நாழிகை apart from wherever the day begins.
+    const h = new Date(day.start);
+    h.setMinutes(0, 0, 0);
+    if (h < day.start) h.setTime(h.getTime() + 3600000);
+    for (let i = 0; i < 24; i++, h.setTime(h.getTime() + 3600000)) {
+      label(svg, (h - day.start) / NAZHIGAI_MS, 197, h.getHours() % 12 || 12, 'hour');
+    }
+  }
 
   const hand = add(svg, 'path', { class: 'hand', d: 'M-6 -86 L0 -146 L6 -86 Z' });
   const vinadi = s.vinadi && add(svg, 'g');
@@ -68,9 +82,8 @@ function wheel(svg, { s, num, colour, pick }) {
   const minute = add(svg, 'path', { class: 'hand', d: 'M-3 12 L-3 -30 L0 -39 L3 -30 L3 12 Z' });
   add(svg, 'circle', { class: 'hand', r: 6 });
 
-  let hoursFor = null;
   return {
-    paint(t, start, picked) {
+    paint(t, picked) {
       wedges.forEach((el, i) => {
         el.classList.toggle('ahead', i > t.nazhigai);
         el.classList.toggle('picked', i === picked);
@@ -82,17 +95,6 @@ function wheel(svg, { s, num, colour, pick }) {
         el.setAttribute('r', i === t.second ? 4.5 : 2);
         el.removeAttribute('opacity');
       });
-      // Ordinary hours sit 2.5 நாழிகை apart from wherever the day begins.
-      if (s.regular && hoursFor !== start.getTime()) {
-        hoursFor = start.getTime();
-        hours.replaceChildren();
-        const h = new Date(start);
-        h.setMinutes(0, 0, 0);
-        if (h < start) h.setTime(h.getTime() + 3600000);
-        for (let i = 0; i < 24; i++, h.setTime(h.getTime() + 3600000)) {
-          label(hours, (h - start) / NAZHIGAI_MS, 197, h.getHours() % 12 || 12, 'hour');
-        }
-      }
     },
     frame(t, ms) {
       turn(hand, t.total);
@@ -105,9 +107,10 @@ function wheel(svg, { s, num, colour, pick }) {
 }
 
 /** Familiar two-hand clock: short hand நாழிகை, long hand நிமிடம், thin hand நொடி. */
-function classic(svg, { s, num, colour }) {
+function classic(svg, { s, num, colour, kaalam }) {
   add(svg, 'circle', { r: 194, class: 'plate' });
   range(60).forEach((i) => add(svg, 'path', { d: segment(i, i + 1.04, 194, 203), fill: colour(i + 0.5) }));
+  bands(svg, kaalam, 186, 193);
   // Outer track: 24 நிமிடம் for the long hand.
   for (let n = 1; n <= 24; n++) {
     if (n % 4) tick(svg, n * 2.5, 174, 182, 'tick');
@@ -141,7 +144,7 @@ function classic(svg, { s, num, colour }) {
 }
 
 /** Three rings that fill up: நாழிகை outside, நிமிடம், then நொடி. */
-function rings(svg, { s, num, colour }) {
+function rings(svg, { s, num, colour, kaalam }) {
   const ring = (count, r0, r1, fill) => range(count).map((i) => {
     const w = 60 / count, gap = 0.12;
     return add(svg, 'path', { d: segment(i * w + gap, (i + 1) * w - gap, r0, r1), ...fill(i) });
@@ -150,6 +153,7 @@ function rings(svg, { s, num, colour }) {
   const min = ring(24, 124, 146, () => ({ class: 'accent' }));
   const sec = s.seconds ? ring(60, 106, 116, () => ({ class: 'inkfill' })) : [];
   for (let n = 5; n <= 60; n += 5) label(svg, n, 195, num(n), 'num small');
+  bands(svg, kaalam, 147, 152.5);
   const big = add(svg, 'text', { y: -28, class: 'huge' });
   add(svg, 'text', { y: 18, class: 'num' }, 'நாழிகை');
   const small = add(svg, 'text', { y: 50, class: 'num mid' });
@@ -168,12 +172,14 @@ function rings(svg, { s, num, colour }) {
 }
 
 /** நாழிகை வட்டில்: water drips once a second and fills the vessel in one நாழிகை. */
-function vattil(svg, { s, num, colour }) {
+function vattil(svg, { s, num, colour, kaalam }) {
   const dots = range(60).map((i) => {
     const [cx, cy] = point(i + 0.5, 180);
     return add(svg, 'circle', { cx, cy, r: 5, fill: colour(i + 0.5) });
   });
   for (let n = 5; n <= 60; n += 5) label(svg, n, 197, num(n), 'num small');
+
+  bands(svg, kaalam, 163, 169);
 
   const TOP = -42, BOTTOM = 102; // water level at 24 and at 0 நிமிடம்
   const vessel = 'M-88 -56 C-84 10 -78 70 -58 102 L58 102 C78 70 84 10 88 -56 Z';

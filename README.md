@@ -17,12 +17,26 @@ Four faces, all showing நாழிகை, நிமிடம் and நொட�
 Users can also choose colours, light or dark, numerals, which units show, and a line of their own text.
 Choices are saved on the device only (`localStorage`).
 
-The day starts at 6:00 AM, or at sunrise for your location or a city you choose. The location stays on the device.
+The day starts at 6:00 AM, or at the real sunrise for a chosen city or your location. Counting from sunrise,
+day and night ஜாமம் are quarters of the real day and the real night. Location stays on the device.
+
+**இன்று** shows the Tamil date, திதி, நட்சத்திரம், ராகு காலம், எமகண்டம், குளிகை, sunrise and sunset. It uses the
+திருக்கணித method with Lahiri ayanamsa, the same as the Muttram app; astronomy by
+[astronomy-engine](https://github.com/cosinekitty/astronomy) (MIT, in `vendor/`).
+
+There is also a time converter, a bell (while the clock is open), sharing as a picture, and a page explaining the units.
 
 Run: `python3 -m http.server 4173`, then open http://localhost:4173
 Test: `node --test`
 
 No build step. To install it on a phone, host the folder on any HTTPS static host and choose "Add to Home Screen".
 
-Code: `nazhigai.js` time maths, `settings.js` choices and palettes, `faces.js` the drawings, `app.js` ties them together.
+Code: `nazhigai.js` time maths, `panchang.js` Tamil calendar, `places.js` cities, `settings.js` choices and palettes,
+`faces.js` the drawings, `extras.js` bell and picture, `app.js` ties them together.
 To add a face, write one function in `faces.js`, list it in `FACES`, and add its name in `settings.js` and `index.html`.
+
+## Android app
+
+`android/` packs these same web files into an app that works offline, and adds a home-screen widget in native code.
+GitHub Actions ("Android app") builds it and tries it on an emulator; the APK is a download on the run page.
+After changing the maths in `nazhigai.js`, run `node android/make-fixture.mjs` so the widget is checked against it.

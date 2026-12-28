@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fixedStart, sunriseStart, nazhigaiAt, tamilDigits, JAAMAM } from './nazhigai.js';
+import { fixedStart, solarDay, dayAround, kaalams, weekdayAt, nazhigaiAt, tamilDigits, JAAMAM } from './nazhigai.js';
 
 const at = (h, m = 0, s = 0) => {
   const now = new Date(2026, 11, 28, h, m, s);
@@ -41,7 +41,7 @@ test('eight ஜாமம் of three hours', () => {
 });
 
 test('Chennai sunrise is about 6:29 IST in late December', () => {
-  const s = sunriseStart(new Date('2026-12-28T06:00:00Z'), 13.08, 80.27);
+  const s = solarDay(new Date('2026-12-28T06:00:00Z'), 13.08, 80.27).sunrise;
   assert.ok(Math.abs(s - new Date('2026-12-28T06:29:00+05:30')) < 4 * 60000, s.toISOString());
 });
 
@@ -49,13 +49,54 @@ test('sunrise is always within the last day, at any hour and longitude', () => {
   for (const lng of [-170, -74, 0, 80, 175])
     for (let h = 0; h < 24 * 365; h += 7) {
       const now = new Date(Date.UTC(2026, 0, 1, h));
-      const age = now - sunriseStart(now, 13, lng);
+      const age = now - solarDay(now, 13, lng).sunrise;
       assert.ok(age >= 0 && age < 86400000 + 120000);
     }
 });
 
 test('no sunrise in polar night', () => {
-  assert.equal(sunriseStart(new Date('2026-12-28T12:00:00Z'), 80, 20), null);
+  assert.equal(solarDay(new Date('2026-12-28T12:00:00Z'), 80, 20), null);
 });
 
 test('Tamil digits', () => assert.equal(tamilDigits(60), '௬௦'));
+
+const SALEM = { lat: 11.6643, lng: 78.146 };
+test('counting from sunrise, night begins at the real sunset', () => {
+  const now = new Date('2026-12-28T12:00:00+05:30');
+  const { start, solar, bounds } = dayAround(now, 'sunrise', SALEM);
+  assert.equal(+start, +solar.sunrise);
+  assert.ok(bounds[4] < 29 && bounds[4] > 28, `${bounds[4]}`); // a short December day
+  assert.equal(nazhigaiAt(new Date(solar.sunset - 1000), start, bounds).isNight, false);
+  assert.equal(nazhigaiAt(solar.sunset, start, bounds).isNight, true);
+  assert.equal(nazhigaiAt(solar.sunset, start, bounds).jaamam, 4);
+  assert.equal(nazhigaiAt(solar.sunset, start, bounds).pozhuthu, 'மாலை');
+});
+
+test('polar places fall back to 6 AM', () => {
+  const day = dayAround(new Date('2026-12-28T12:00:00Z'), 'sunrise', { lat: 80, lng: 20 });
+  assert.equal(day.solar, null);
+  assert.equal(day.start.getHours(), 6);
+});
+
+test('Monday: ராகு காலம் is the second eighth of the day', () => {
+  const solar = solarDay(new Date('2026-12-28T12:00:00+05:30'), SALEM.lat, SALEM.lng);
+  assert.equal(weekdayAt(solar.sunrise, SALEM.lng), 1);
+  const [rahu] = kaalams(solar, SALEM.lng), part = (solar.sunset - solar.sunrise) / 8;
+  assert.equal(rahu.start - solar.sunrise, part);
+  assert.equal(rahu.end - rahu.start, part);
+});
+
+test('Tamil dates, திதி and நட்சத்திரம்', async () => {
+  const { MONTHS, tamilDate, thithiAt } = await import('./panchang.js');
+  const on = (iso) => {
+    const t = tamilDate(solarDay(new Date(`${iso}T12:00:00+05:30`), SALEM.lat, SALEM.lng), SALEM);
+    return `${MONTHS[t.month]} ${t.day}`;
+  };
+  assert.equal(on('2026-04-14'), 'சித்திரை 1');
+  assert.equal(on('2026-10-17'), 'புரட்டாசி 31');
+  assert.equal(on('2026-12-28'), 'மார்கழி 13');
+  assert.equal(on('2027-01-15'), 'தை 1');
+  const amavasai = thithiAt(new Date('2026-11-09T07:00:00+05:30'));
+  assert.equal(amavasai.name, 'அமாவாசை');
+  assert.ok(Math.abs(amavasai.until - new Date('2026-11-09T12:32:00+05:30')) < 120000); // new moon
+});

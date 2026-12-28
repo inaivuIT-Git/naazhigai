@@ -1,5 +1,7 @@
 // What a user can personalise, and how saved choices are read back safely. No DOM in here.
 
+import { DEFAULT_CITY, PLACES } from './places.js';
+
 // stops: [நாழிகை since sunrise, colour]. paper and accent: [light, dark].
 export const PALETTES = {
   vaanam: {
@@ -31,13 +33,15 @@ const CHOICES = {
   look: ['auto', 'light', 'dark'],
   start: ['fixed', 'sunrise'],
   digits: ['tamil', 'latin'],
+  bell: ['off', 'nazhigai', 'jaamam'],
 };
-export const TOGGLES = ['seconds', 'vinadi', 'jaamam', 'regular'];
+export const TOGGLES = ['seconds', 'vinadi', 'jaamam', 'regular', 'today', 'kaalam'];
 export const TITLE_MAX = 40;
 
 export const defaults = () => ({
-  face: 'wheel', palette: 'vaanam', look: 'auto', start: 'fixed', digits: 'tamil',
-  seconds: true, vinadi: true, jaamam: true, regular: true, title: '', place: null, city: '',
+  face: 'wheel', palette: 'vaanam', look: 'auto', start: 'fixed', digits: 'tamil', bell: 'off',
+  seconds: true, vinadi: true, jaamam: true, regular: true, today: true, kaalam: true, title: '',
+  place: { lat: PLACES[DEFAULT_CITY][0], lng: PLACES[DEFAULT_CITY][1] }, city: DEFAULT_CITY,
 });
 
 /** Merge saved data over the defaults, dropping anything missing, old or damaged. */
@@ -47,10 +51,11 @@ export function cleanSettings(saved) {
   for (const k in CHOICES) if (CHOICES[k].includes(saved[k])) out[k] = saved[k];
   for (const k of TOGGLES) if (typeof saved[k] === 'boolean') out[k] = saved[k];
   if (typeof saved.title === 'string') out.title = saved.title.slice(0, TITLE_MAX);
-  if (typeof saved.city === 'string') out.city = saved.city;
   const p = saved.place;
-  if (p && Number.isFinite(p.lat) && Number.isFinite(p.lng)) out.place = { lat: p.lat, lng: p.lng };
-  if (!out.place) out.start = 'fixed';
+  if (p && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180) {
+    out.place = { lat: +p.lat, lng: +p.lng };
+    out.city = saved.city in PLACES ? saved.city : ''; // '' means the phone's own location
+  }
   return out;
 }
 

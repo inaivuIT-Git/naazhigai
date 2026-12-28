@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>நாழிகை</title>
-<meta name="claude:search" content="Tamil analogue clock that divides one day into 60 நாழிகை (nazhigai). Switch between four faces: a 60-slice day wheel, a classic clock with hands, filling rings, and a traditional water clock (நாழிகை வட்டில்). Personalise the colours, light or dark look, numerals, a line of your own text and which units show. Count from 6 AM or sunrise. Also called a nazhigai or nazhikai clock.">
-<meta name="description" content="Tamil analogue clock: one day is 60 நாழிகை.">
+<meta name="claude:search" content="Tamil analogue clock that divides one day into 60 நாழிகை (nazhigai). Switch between four faces: a 60-slice day wheel, a classic clock with hands, filling rings, and a water clock (நாழிகை வட்டில்). Shows the Tamil date, திதி, நட்சத்திரம், ராகு காலம், எமகண்டம் and குளிகை for a chosen city. Has a time converter, a bell, a shareable picture, and colour, numeral and text options. Also called a nazhigai or nazhikai clock.">
+<link rel="canonical" href="https://naazhigai.inaivuit.com/">
+<meta name="description" content="நாழிகை கடிகாரம்: a free Tamil clock. See the time in நாழிகை, with the Tamil date, ராகு காலம், எமகண்டம், குளிகை and a time converter.">
 <meta name="theme-color" content="#f3f6f4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="நாழிகை">
@@ -20,6 +21,7 @@
   <svg id="dial" viewBox="-206 -206 412 412" role="img" aria-label="நாழிகை கடிகாரம்"></svg>
 
   <section class="readout">
+    <p id="date" class="line date"></p>
     <p id="time" class="time"></p>
     <p id="vinadi" class="line"></p>
     <p id="jaamam" class="line"></p>
@@ -32,6 +34,29 @@
       <legend class="sr">கடிகார வகை <span lang="en">Clock face</span></legend>
       <div class="seg faces"><label><input type="radio" name="face" value="wheel"><span>சக்கரம் <small lang="en">Wheel</small></span></label><label><input type="radio" name="face" value="classic"><span>முள் <small lang="en">Classic</small></span></label><label><input type="radio" name="face" value="rings"><span>வளையம் <small lang="en">Rings</small></span></label><label><input type="radio" name="face" value="vattil"><span>வட்டில் <small lang="en">Water clock</small></span></label></div>
     </fieldset>
+    <section id="today" class="today" aria-labelledby="today-title">
+      <h2 id="today-title">இன்று <span id="today-place"></span></h2>
+      <dl id="today-list"></dl>
+      <p class="fine" lang="en">Calculated by the திருக்கணித method. வாக்கிய calendars can differ by a day for some திதி and நட்சத்திரம்.</p>
+    </section>
+    <details id="convert">
+      <summary>நேர மாற்றி <span lang="en">Converter</span></summary>
+      <div class="options">
+        <fieldset>
+          <legend><label for="from-time">வழக்கமான நேரம் <span lang="en">Ordinary time</span></label></legend>
+          <input id="from-time" type="time" value="16:30">
+          <output id="to-nazhigai" for="from-time"></output>
+        </fieldset>
+        <fieldset>
+          <legend>நாழிகை, விநாடி <span lang="en">to ordinary time</span></legend>
+          <div class="pair">
+            <label class="field"><span>நாழிகை</span><input id="from-nazhigai" type="number" inputmode="numeric" min="0" max="59" value="26"></label>
+            <label class="field"><span>விநாடி</span><input id="from-vinadi" type="number" inputmode="numeric" min="0" max="59" value="15"></label>
+          </div>
+          <output id="to-time" for="from-nazhigai from-vinadi"></output>
+        </fieldset>
+      </div>
+    </details>
     <details id="more">
       <summary>உங்கள் விருப்பம் <span lang="en">Personalise</span></summary>
       <div class="options">
@@ -49,25 +74,44 @@
         </fieldset>
         <fieldset class="wide">
           <legend>காட்ட வேண்டியவை <span lang="en">Show</span></legend>
-          <div class="seg checks"><label><input type="checkbox" name="seconds"><span>நொடி <small lang="en">Seconds</small></span></label><label><input type="checkbox" name="vinadi"><span>விநாடி <small lang="en">Vinadi</small></span></label><label><input type="checkbox" name="jaamam"><span>ஜாமம் <small lang="en">Jaamam</small></span></label><label><input type="checkbox" name="regular"><span>வழக்கமான நேரம் <small lang="en">Ordinary time</small></span></label></div>
+          <div class="seg checks"><label><input type="checkbox" name="seconds"><span>நொடி <small lang="en">Seconds</small></span></label><label><input type="checkbox" name="vinadi"><span>விநாடி <small lang="en">Vinadi</small></span></label><label><input type="checkbox" name="jaamam"><span>ஜாமம் <small lang="en">Jaamam</small></span></label><label><input type="checkbox" name="regular"><span>வழக்கமான நேரம் <small lang="en">Ordinary time</small></span></label><label><input type="checkbox" name="today"><span>இன்று <small lang="en">Today</small></span></label><label><input type="checkbox" name="kaalam"><span>ராகு காலம் முதலியன <small lang="en">Kaalam bands</small></span></label></div>
         </fieldset>
         <fieldset>
           <legend>நாள் தொடக்கம் <span lang="en">Day starts at</span></legend>
           <div class="seg"><label><input type="radio" name="start" value="fixed"><span>காலை 6:00</span></label><label><input type="radio" name="start" value="sunrise"><span>சூரிய உதயம்</span></label></div>
-          <label id="city-row" class="field" hidden>
-            <span>இடம் <span lang="en">Place</span></span>
-            <select id="city" name="city"><option value="">எனது இடம் (my location)</option></select>
-          </label>
+        </fieldset>
+        <fieldset>
+          <legend><label for="city">இடம் <span lang="en">City, for sunrise and today's times</span></label></legend>
+          <input id="city" name="city" type="text" list="cities" autocomplete="off" placeholder="சேலம் / Salem">
+          <datalist id="cities"></datalist>
+          <button type="button" id="locate" class="plain">எனது இடம் <span lang="en">Use my location</span></button>
           <p id="note" class="note" role="status" lang="en"></p>
+        </fieldset>
+        <fieldset>
+          <legend>மணி ஒலி <span lang="en">Bell, while the clock is open</span></legend>
+          <div class="seg"><label><input type="radio" name="bell" value="off"><span>வேண்டாம் <small lang="en">Off</small></span></label><label><input type="radio" name="bell" value="nazhigai"><span>ஒவ்வொரு நாழிகை</span></label><label><input type="radio" name="bell" value="jaamam"><span>ஒவ்வொரு ஜாமம்</span></label></div>
         </fieldset>
         <fieldset>
           <legend><label for="title-input">உங்கள் பெயர் அல்லது வாசகம் <span lang="en">Your name or a line of text</span></label></legend>
           <input id="title-input" name="title" type="text" maxlength="40" autocomplete="off" placeholder="எ.கா. எங்கள் வீடு">
         </fieldset>
-        <button type="button" id="reset">மீட்டமை <span lang="en">Reset all</span></button>
+        <button type="button" id="reset" class="plain">மீட்டமை <span lang="en">Reset all</span></button>
       </div>
     </details>
+    <nav class="links">
+      <button type="button" id="share" class="plain">படமாகப் பகிர் <span lang="en">Share as picture</span></button>
+      <a href="about.html">நாழிகை என்றால் என்ன? <span lang="en">What is நாழிகை?</span></a>
+    </nav>
   </form>
+  <dialog id="picture" aria-label="Share picture">
+    <img id="picture-img" alt="">
+    <p class="fine" lang="en">On a phone, you can also press and hold the picture to save it.</p>
+    <div class="links">
+      <button type="button" id="picture-share" class="plain">பகிர் <span lang="en">Share</span></button>
+      <a id="picture-save" class="plain" download="naazhigai.png">சேமி <span lang="en">Save</span></a>
+      <button type="button" id="picture-close" class="plain">மூடு <span lang="en">Close</span></button>
+    </div>
+  </dialog>
 </main>
 <script type="module" src="app.js"></script>
 </body>
