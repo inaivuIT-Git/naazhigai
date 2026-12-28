@@ -100,3 +100,17 @@ test('Tamil dates, திதி and நட்சத்திரம்', async ()
   assert.equal(amavasai.name, 'அமாவாசை');
   assert.ok(Math.abs(amavasai.until - new Date('2026-11-09T12:32:00+05:30')) < 120000); // new moon
 });
+
+test('the bell is silent from sunset to sunrise', async () => {
+  const { isNight, solarDay: sun } = await import('./nazhigai.js');
+  const chennai = { lat: 13.08, lng: 80.27 };
+  for (let d = 0; d < 365; d += 7) {
+    const s = sun(new Date(Date.UTC(2026, 0, 1 + d, 7)), chennai.lat, chennai.lng);
+    const at = (t, min) => isNight(new Date(+t + min * 60000), chennai);
+    assert.deepEqual([at(s.sunrise, -1), at(s.sunrise, 1), at(s.sunset, -1), at(s.sunset, 1), at(s.next, -1), at(s.next, 1)],
+      [true, false, false, true, true, false]);
+  }
+  const svalbard = { lat: 78.2, lng: 15.6 }; // no sunset in June: falls back to 6 to 6
+  assert.equal(isNight(new Date(2026, 5, 21, 12), svalbard), false);
+  assert.equal(isNight(new Date(2026, 5, 21, 23), svalbard), true);
+});

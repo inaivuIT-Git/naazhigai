@@ -1,5 +1,5 @@
 import {
-  NAZHIGAI_MS, JAAMAM, WEEKDAYS, dayAround, kaalams, nazhigaiAt, solarDay, tamilDigits, weekdayAt,
+  NAZHIGAI_MS, JAAMAM, WEEKDAYS, dayAround, isNight, kaalams, nazhigaiAt, solarDay, tamilDigits, weekdayAt,
 } from './nazhigai.js';
 import { PALETTES, TOGGLES, cleanSettings, colourAt, defaults } from './settings.js';
 import { PLACES, findCity } from './places.js';
@@ -144,7 +144,8 @@ setInterval(() => {
   const now = new Date();
   if (settings.bell === 'off' || !day || now >= day.until) return;
   const at = `${settings.bell}|${day.start.getTime()}|${nazhigaiAt(now, day.start, day.bounds)[settings.bell]}`;
-  if (bellAt !== null && bellAt !== at && bellAt.startsWith(settings.bell)) ring();
+  if (bellAt !== null && bellAt !== at && bellAt.startsWith(settings.bell)
+    && !(settings.nightmute && isNight(now, settings.place))) ring();
   bellAt = at;
 }, 1000);
 addEventListener('pointerdown', () => { if (settings.bell !== 'off') wakeAudio(); });

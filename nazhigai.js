@@ -54,6 +54,12 @@ export function solarDay(now, lat, lng) {
 
 export const EVEN_BOUNDS = [0, 7.5, 15, 22.5, 30, 37.5, 45, 52.5, 60];
 
+/** After sunset and before the next sunrise at `place`. Where the sun does not set or rise, 6 PM to 6 AM. */
+export function isNight(now, place) {
+  const solar = solarDay(now, place.lat, place.lng);
+  return solar ? now >= solar.sunset : now.getHours() < 6 || now.getHours() >= 18;
+}
+
 /**
  * The நாழிகை day around `now`.
  *   bounds  where each ஜாமம் begins, in நாழிகை, plus the end of the day

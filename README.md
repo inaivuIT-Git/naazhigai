@@ -24,7 +24,7 @@ day and night ஜாமம் are quarters of the real day and the real night. L
 திருக்கணித method with Lahiri ayanamsa, the same as the Muttram app; astronomy by
 [astronomy-engine](https://github.com/cosinekitty/astronomy) (MIT, in `vendor/`).
 
-There is also a time converter, a bell (while the clock is open), sharing as a picture, and a page explaining the units.
+There is also a time converter, a bell (while the clock is open; silent from sunset to sunrise unless changed), sharing as a picture, and a page explaining the units.
 
 Run: `python3 -m http.server 4173`, then open http://localhost:4173
 Test: `node --test`

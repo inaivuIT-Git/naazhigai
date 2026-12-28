@@ -35,12 +35,12 @@ const CHOICES = {
   digits: ['tamil', 'latin'],
   bell: ['off', 'nazhigai', 'jaamam'],
 };
-export const TOGGLES = ['seconds', 'vinadi', 'jaamam', 'regular', 'today', 'kaalam'];
+export const TOGGLES = ['seconds', 'vinadi', 'jaamam', 'regular', 'today', 'kaalam', 'nightmute'];
 export const TITLE_MAX = 40;
 
 export const defaults = () => ({
   face: 'wheel', palette: 'vaanam', look: 'auto', start: 'fixed', digits: 'tamil', bell: 'off',
-  seconds: true, vinadi: true, jaamam: true, regular: true, today: true, kaalam: true, title: '',
+  seconds: true, vinadi: true, jaamam: true, regular: true, today: true, kaalam: true, nightmute: true, title: '',
   place: { lat: PLACES[DEFAULT_CITY][0], lng: PLACES[DEFAULT_CITY][1] }, city: DEFAULT_CITY,
 });
 

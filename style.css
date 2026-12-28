@@ -141,3 +141,4 @@ input:not([type=radio], [type=checkbox]) {
   .settings { grid-column: 2; grid-row: 3; align-self: start; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.seg + .seg { margin-top: 8px; }
