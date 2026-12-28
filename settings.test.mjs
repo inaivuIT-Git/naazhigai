@@ -17,7 +17,7 @@ test('settings saved by the first version still load', () => {
   assert.equal(s.start, 'sunrise');
   assert.equal(s.digits, 'latin');
   assert.deepEqual(s.place, old.place);
-  assert.equal(s.face, 'wheel');
+  assert.equal(s.face, 'classic');
 });
 
 test('a missing or impossible place becomes சென்னை; long titles are cut', () => {
