@@ -119,7 +119,7 @@ function classic(svg, { s, num, colour, kaalam }) {
   // Inner track: 60 marks for the நாழிகை and நொடி hands.
   range(60).forEach((i) => tick(svg, i, i % 5 ? 152 : 146, 157, i % 5 ? 'tick' : 'tick major'));
   for (let n = 5; n <= 60; n += 5) label(svg, n, 126, num(n), 'num big');
-  const jaamam = s.jaamam && add(svg, 'text', { y: 62, class: 'num small soft' });
+  const jaamam = s.jaamam && add(svg, 'text', { y: 62, class: 'num small soft jaamam-name' });
 
   const naz = add(svg, 'path', { class: 'hand', d: 'M-5 18 L-6.5 -62 L0 -104 L6.5 -62 L5 18 Z' });
   const minute = add(svg, 'g');

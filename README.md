@@ -40,3 +40,6 @@ To add a face, write one function in `faces.js`, list it in `FACES`, and add its
 `android/` packs these same web files into an app that works offline, and adds a home-screen widget in native code.
 GitHub Actions ("Android app") builds it and tries it on an emulator; the APK is a download on the run page.
 After changing the maths in `nazhigai.js`, run `node android/make-fixture.mjs` so the widget is checked against it.
+
+Fonts, in `fonts/`, both SIL Open Font License: [Google Sans](https://github.com/googlefonts/googlesans) for Tamil,
+[Lora](https://github.com/cyrealtype/Lora-Cyrillic) for English and digits.

@@ -27,6 +27,15 @@ export function ring() {
 
 const STYLES = ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'paint-order', 'opacity',
   'font-family', 'font-size', 'font-weight', 'text-anchor', 'dominant-baseline'];
+/** The page's fonts as CSS with the files inside it, because a stand-alone image cannot load them itself. */
+let fontCss;
+const embeddedFonts = () => (fontCss ??= Promise.all([...document.styleSheets].flatMap((s) => [...s.cssRules])
+  .filter((r) => r instanceof CSSFontFaceRule).map(async (r) => {
+    const url = new URL(/url\("?([^")]+)/.exec(r.style.getPropertyValue('src'))[1], new URL('style.css', document.baseURI));
+    const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
+    const data = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
+    return `@font-face{font-family:${r.style.getPropertyValue('font-family')};font-weight:400 700;src:url(data:font/woff2;base64,${data}) format("woff2");unicode-range:${r.style.getPropertyValue('unicode-range')}}`;
+  })).then((all) => all.join('')).catch(() => { fontCss = undefined; return ''; })); // fall back to the device's font
 /** The dial as a stand-alone image: page styles are copied on to each shape. */
 async function dialImage(svg, size) {
   const copy = svg.cloneNode(true);
@@ -40,6 +49,9 @@ async function dialImage(svg, size) {
   copy.setAttribute('width', size);
   copy.setAttribute('height', size);
   copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+  style.textContent = await embeddedFonts();
+  copy.prepend(style);
   const img = new Image();
   img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`;
   await img.decode();
@@ -52,6 +64,7 @@ export async function makePicture(svg, { title, lines, paper, ink, footer }) {
   const canvas = Object.assign(document.createElement('canvas'), { width: W, height: H });
   const g = canvas.getContext('2d');
   const family = getComputedStyle(document.body).fontFamily;
+  await document.fonts.load(`700 40px ${family}`, 'அ a').catch(() => {});
   g.fillStyle = paper;
   g.fillRect(0, 0, W, H);
   g.textAlign = 'center';

@@ -43,7 +43,7 @@ android {
 
 // The website's own files are the single source for the app's screens.
 def copyWeb = tasks.register("copyWeb", Copy) {
-    from(rootDir.parentFile) { include "*.html", "*.css", "*.js", "icon.svg", "icon-180.png", "vendor/**"; exclude "sw.js" }
+    from(rootDir.parentFile) { include "*.html", "*.css", "*.js", "icon.svg", "icon-180.png", "vendor/**", "fonts/**"; exclude "sw.js" }
     into webDir.map { it.dir("web") }
 }
 tasks.named("preBuild") { dependsOn copyWeb }
