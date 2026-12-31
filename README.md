@@ -24,7 +24,7 @@ day and night ஜாமம் are quarters of the real day and the real night. L
 திருக்கணித method with Lahiri ayanamsa, the same as the Muttram app; astronomy by
 [astronomy-engine](https://github.com/cosinekitty/astronomy) (MIT, in `vendor/`).
 
-There is also a time converter, a bell (while the clock is open; silent from sunset to sunrise unless changed), sharing as a picture, and a page explaining the units.
+There is also a time converter, a bell, conch or parai drum (while the clock is open; silent from sunset to sunrise unless changed), sharing as a picture, and a page explaining the units.
 
 Run: `python3 -m http.server 4173`, then open http://localhost:4173
 Test: `node --test`
@@ -37,9 +37,16 @@ To add a face, write one function in `faces.js`, list it in `FACES`, and add its
 
 ## Android app
 
-`android/` packs these same web files into an app that works offline, and adds a home-screen widget in native code.
+`android/` packs these same web files into an app that works offline, and adds, in native code:
+
+- four home-screen widgets: the dial with its times, a small dial, the Tamil date, and the next ராகு காலம்
+- **ஐந்திணை**, a live wallpaper: the Sangam landscape of each சிறுபொழுது, with the sun or moon (in its real phase) moving
+  across. `scenes.mjs` draws the shapes; `scenes.html` shows them in a browser
+- the bell while the app is closed, and a warning before ராகு காலம், both as notifications
+
 GitHub Actions ("Android app") builds it and tries it on an emulator; the APK is a download on the run page.
-After changing the maths in `nazhigai.js`, run `node android/make-fixture.mjs` so the widget is checked against it.
+After changing the maths in `nazhigai.js`, run `node android/make-fixture.mjs` so the native copy is checked against it.
+The three sounds are made by `sounds/make.mjs`, not recorded.
 
 Fonts, in `fonts/`, both SIL Open Font License: [Google Sans](https://github.com/googlefonts/googlesans) for Tamil,
 [Lora](https://github.com/cyrealtype/Lora-Cyrillic) for English and digits.

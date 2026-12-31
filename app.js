@@ -18,8 +18,9 @@ let settings = defaults();
 try { settings = cleanSettings(JSON.parse(localStorage.getItem(KEY))); } catch { /* use defaults */ }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* private mode */ }
-  // The home-screen widget follows the same choices.
-  android?.saveSettings(JSON.stringify({ start: settings.start, digits: settings.digits, ...settings.place }));
+  // The app's widgets, reminders and wallpaper follow the same choices.
+  const { start, digits, bell, sound, alert, nightmute, wallwords, place } = settings;
+  android?.saveSettings(JSON.stringify({ start, digits, bell, sound, alert, nightmute, wallwords, ...place }));
 }
 
 const num = (n) => (settings.digits === 'tamil' ? tamilDigits(n) : String(n));
@@ -105,7 +106,9 @@ function paintToday(now) {
     rows.push(['நட்சத்திரம்', sky.star.name, `${clockOn(sky.star.until, now)} வரை`]);
   }
   for (const k of day.kaalam) {
-    rows.push([k.name, `${clock(k.start)} – ${clock(k.end)}`, '', k.key, now >= k.start && now < k.end]);
+    const on = now >= k.start && now < k.end, left = Math.ceil(((on ? k.end : k.start) - now) / 60000);
+    rows.push([k.name, `${clock(k.start)} – ${clock(k.end)}`,
+      on ? `இன்னும் ${num(left)} நிமிடம்` : left > 0 && left <= 60 ? `இன்னும் ${num(left)} நிமிடத்தில்` : '', k.key, on]);
   }
   if (day.solar) {
     rows.push(['சூரிய உதயம்', clock(day.solar.sunrise)], ['சூரிய அஸ்தமனம்', clock(day.solar.sunset)]);
@@ -139,13 +142,14 @@ function tick() {
 
 // ---------- bell ----------
 // On its own timer, because browsers pause animation frames while the page is in the background.
+// The Android app rings by itself, also while closed (Reminders.java).
 let bellAt = null;
-setInterval(() => {
+if (!android) setInterval(() => {
   const now = new Date();
   if (settings.bell === 'off' || !day || now >= day.until) return;
   const at = `${settings.bell}|${day.start.getTime()}|${nazhigaiAt(now, day.start, day.bounds)[settings.bell]}`;
   if (bellAt !== null && bellAt !== at && bellAt.startsWith(settings.bell)
-    && !(settings.nightmute && isNight(now, settings.place))) ring();
+    && !(settings.nightmute && isNight(now, settings.place))) ring(settings.sound);
   bellAt = at;
 }, 1000);
 addEventListener('pointerdown', () => { if (settings.bell !== 'off') wakeAudio(); });
@@ -182,7 +186,7 @@ for (const [key, { name, en }] of Object.entries(PALETTES)) {
 }
 
 function syncForm() {
-  for (const k of ['face', 'palette', 'look', 'start', 'digits', 'bell', 'title']) form.elements[k].value = settings[k];
+  for (const k of ['face', 'palette', 'look', 'start', 'digits', 'bell', 'sound', 'alert', 'title']) form.elements[k].value = settings[k];
   for (const k of TOGGLES) form.elements[k].checked = settings[k];
   $('city').value = settings.city || 'எனது இடம்';
 }
@@ -224,9 +228,37 @@ form.addEventListener('input', (e) => { if (e.target.name === 'title') update({ 
 form.addEventListener('change', ({ target: { name, value, checked } }) => {
   if (!name || name === 'title' || name === 'city') return;
   update({ [name]: TOGGLES.includes(name) ? checked : value });
-  if (name === 'bell' && value !== 'off') { wakeAudio(); setTimeout(ring, 150); } // let them hear it
+  if (name === 'sound' || (name === 'bell' && value !== 'off')) { wakeAudio(); setTimeout(ring, 150, settings.sound); } // let them hear it
+  if ((name === 'bell' || name === 'alert') && value !== 'off') android?.askNotifications();
+  if (name === 'bell' || name === 'alert') showNeed();
 });
 $('reset').addEventListener('click', () => { update(defaults()); syncForm(); say(''); });
+
+// ---------- only in the Android app ----------
+const NEEDS = {
+  notify: ['அறிவிப்புகளை அனுமதி', 'Allow notifications, or the bell and warnings cannot sound'],
+  exact: ['சரியான நேரத்தில் ஒலிக்க அனுமதி', 'Allow alarms, or they can be some minutes late'],
+};
+function showNeed() {
+  const need = android && (settings.bell !== 'off' || settings.alert !== 'off') ? android.remindersNeed() : '';
+  $('need').hidden = !need;
+  if (need) {
+    $('need').value = need;
+    $('need').replaceChildren(NEEDS[need][0], ' ', Object.assign(document.createElement('span'), { lang: 'en', textContent: NEEDS[need][1] }));
+  }
+}
+if (android) {
+  document.querySelectorAll('.phone').forEach((el) => { el.hidden = false; });
+  $('bell-about').textContent = 'Bell, also when the app is closed';
+  $('need').addEventListener('click', () => android.openPermission($('need').value));
+  $('wallpaper').addEventListener('click', () => android.openWallpaper());
+  $('widgets').addEventListener('click', ({ target }) => {
+    const button = target.closest('button');
+    if (button && !android.addWidget(Number(button.value))) $('widgets-note').hidden = false;
+  });
+  addEventListener('focus', showNeed); // back from Android's own settings or question
+  showNeed();
+}
 
 // ---------- share as picture ----------
 let picture = null;

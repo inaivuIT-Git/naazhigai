@@ -3,11 +3,15 @@ package com.inaivuit.naazhigai;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.WallpaperManager;
+import android.appwidget.AppWidgetManager;
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Base64;
 import android.webkit.GeolocationPermissions;
@@ -18,6 +22,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -28,12 +33,11 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import org.json.JSONException;
-import org.json.JSONObject;
 
 /** Shows the clock from files inside the app, so it opens without internet. */
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
-    private static final int ASK_LOCATION = 1;
+    private static final int ASK_LOCATION = 1, ASK_NOTIFICATIONS = 2;
     WebView web;
     private FrameLayout frame;
     private GeolocationPermissions.Callback locationCallback;
@@ -114,13 +118,57 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void saveSettings(String json) {
             try {
-                JSONObject s = new JSONObject(json);
-                getSharedPreferences(ClockWidget.PREFS, MODE_PRIVATE).edit()
-                        .putBoolean("sunrise", "sunrise".equals(s.getString("start")))
-                        .putBoolean("tamil", "tamil".equals(s.getString("digits")))
-                        .putFloat("lat", (float) s.getDouble("lat")).putFloat("lng", (float) s.getDouble("lng")).apply();
-                runOnUiThread(() -> ClockWidget.refresh(MainActivity.this));
+                Settings.save(MainActivity.this, json);
+                Widget.refreshAll(MainActivity.this);
+                Reminders.schedule(MainActivity.this);
             } catch (JSONException ignored) { /* keep the last good settings */ }
+        }
+
+        /** What stands in the way of the bell and warnings: "notify", "exact" (they may be late), or "" for nothing. */
+        @JavascriptInterface
+        public String remindersNeed() {
+            if (!NotificationManagerCompat.from(MainActivity.this).areNotificationsEnabled()) return "notify";
+            return Reminders.exact(MainActivity.this) ? "" : "exact";
+        }
+
+        /** Asks for notifications the first time; after that Android only lets the person change it in its settings. */
+        @JavascriptInterface
+        public void askNotifications() {
+            if (Build.VERSION.SDK_INT >= 33 && remindersNeed().equals("notify"))
+                runOnUiThread(() -> requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, ASK_NOTIFICATIONS));
+        }
+
+        @JavascriptInterface
+        public void openPermission(String need) {
+            if (need.equals("exact") && Build.VERSION.SDK_INT >= 31)
+                open(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName())));
+            else if (Build.VERSION.SDK_INT >= 26)
+                open(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName()));
+            else open(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+        }
+
+        /** Android shows its own preview, where the person sets it or goes back. */
+        @JavascriptInterface
+        public void openWallpaper() {
+            if (!open(new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(
+                    WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, new ComponentName(MainActivity.this, Wallpaper.class))))
+                open(new Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER));
+        }
+
+        /** Offers a widget to the home screen; `which` counts through Widget.all(). False if this home screen can't. */
+        @JavascriptInterface
+        public boolean addWidget(int which) {
+            AppWidgetManager widgets = AppWidgetManager.getInstance(MainActivity.this);
+            return Build.VERSION.SDK_INT >= 26 && widgets.isRequestPinAppWidgetSupported()
+                    && widgets.requestPinAppWidget(new ComponentName(MainActivity.this, Widget.all().get(which).getClass()), null, null);
+        }
+
+        private boolean open(Intent intent) {
+            try {
+                startActivity(intent);
+                return true;
+            } catch (ActivityNotFoundException e) { return false; }
         }
 
         @JavascriptInterface

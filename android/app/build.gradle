@@ -4,6 +4,7 @@ plugins { id "com.android.application" }
 
 def keystorePath = project.findProperty("keystorePath")
 def webDir = layout.buildDirectory.dir("webassets")
+def soundDir = layout.buildDirectory.dir("soundres")
 
 android {
     namespace "com.inaivuit.naazhigai"
@@ -34,7 +35,7 @@ android {
             signingConfig keystorePath ? signingConfigs.release : signingConfigs.debug
         }
     }
-    sourceSets { main { assets.srcDir webDir } }
+    sourceSets { main { assets.srcDir webDir; res.srcDir soundDir } }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -43,10 +44,15 @@ android {
 
 // The website's own files are the single source for the app's screens.
 def copyWeb = tasks.register("copyWeb", Copy) {
-    from(rootDir.parentFile) { include "*.html", "*.css", "*.js", "icon.svg", "icon-180.png", "vendor/**", "fonts/**"; exclude "sw.js" }
+    from(rootDir.parentFile) { include "*.html", "*.css", "*.js", "icon.svg", "icon-180.png", "vendor/**", "fonts/**", "sounds/*.m4a"; exclude "sw.js" }
     into webDir.map { it.dir("web") }
 }
-tasks.named("preBuild") { dependsOn copyWeb }
+// The same bell sounds, as the resources Android notifications need.
+def copySounds = tasks.register("copySounds", Copy) {
+    from(new File(rootDir.parentFile, "sounds")) { include "*.m4a" }
+    into soundDir.map { it.dir("raw") }
+}
+tasks.named("preBuild") { dependsOn copyWeb, copySounds }
 
 dependencies {
     implementation "androidx.webkit:webkit:1.12.1"

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<meta charset="utf-8"><title>ஐந்திணை scenes</title>
+<!-- A look at android/app/src/main/res/raw/scenes.json without a phone. Same drawing order as Wallpaper.java. -->
+<style>body { margin: 0; background: #222; display: flex; flex-wrap: wrap; } canvas { width: 16.66vw; }</style>
+<script type="module">
+const scenes = await (await fetch('app/src/main/res/raw/scenes.json')).json();
+const poly = (g, s) => { g.moveTo(s[0], s[1]); for (let i = 2; i < s.length; i += 2) g.lineTo(s[i], s[i + 1]); };
+scenes.forEach((s, n) => {
+  const c = Object.assign(document.createElement('canvas'), { width: 1080, height: 2400 }), g = c.getContext('2d');
+  const sky = g.createLinearGradient(0, 0, 0, 1600);
+  for (const [at, colour] of s.sky) sky.addColorStop(at, colour);
+  g.fillStyle = sky; g.fillRect(0, 0, 1080, 2400);
+  const f = n < 3 ? (n + .5) / 3 : (n - 2.5) / 3, x = 130 + 820 * f, y = s.sea - Math.sin(Math.PI * f) * 1000 + 60;
+  const halo = g.createRadialGradient(x, y, 40, x, y, 330); halo.addColorStop(0, n < 3 ? '#fff6cc99' : '#e8eeff55'); halo.addColorStop(1, '#fff0');
+  g.fillStyle = halo; g.fillRect(0, 0, 1080, 2400); g.fillStyle = n < 3 ? '#fff4c4' : '#f4f1de'; g.beginPath(); g.arc(x, y, n < 3 ? 74 : 58, 0, 7); g.fill();
+  for (const l of s.layers) {
+    if (l.w) { g.strokeStyle = l.c[0]; g.lineWidth = l.w; g.lineCap = g.lineJoin = 'round'; for (const p of l.l) { g.beginPath(); poly(g, p); g.stroke(); } continue; }
+    const c2 = g.createLinearGradient(0, l.y[0], 0, l.y[1]); c2.addColorStop(0, l.c[0]); c2.addColorStop(1, l.c[1]); g.fillStyle = c2;
+    for (const p of l.p) { g.beginPath(); poly(g, p); g.closePath(); g.fill(); }
+  }
+  for (const { kind, c: colour, pts } of s.fx) for (const [px, py, size, phase] of pts) {
+    g.fillStyle = g.strokeStyle = colour; g.globalAlpha = .35 + .6 * phase; g.beginPath();
+    if (kind === 'birds') { g.lineWidth = size * .16; g.moveTo(px - size, py - size * .4); g.quadraticCurveTo(px - size * .4, py - size * .6, px, py); g.quadraticCurveTo(px + size * .4, py - size * .6, px + size, py - size * .4); g.stroke(); }
+    else if (kind === 'shimmer') { g.lineWidth = 4; g.lineCap = 'round'; g.moveTo(px - size, py); g.lineTo(px + size, py); g.stroke(); }
+    else { g.arc(px, py, size, 0, 7); g.fill(); }
+  }
+  g.globalAlpha = 1; document.body.append(c);
+});
+document.title = 'ready';
+</script>

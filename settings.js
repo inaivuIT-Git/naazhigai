@@ -34,13 +34,15 @@ const CHOICES = {
   start: ['fixed', 'sunrise'],
   digits: ['tamil', 'latin'],
   bell: ['off', 'nazhigai', 'jaamam'],
+  sound: ['mani', 'sangu', 'parai'],
+  alert: ['off', 'half', 'one'], // நாழிகை of warning before ராகு காலம்; Android app only
 };
-export const TOGGLES = ['seconds', 'vinadi', 'jaamam', 'regular', 'today', 'kaalam', 'nightmute'];
+export const TOGGLES = ['seconds', 'vinadi', 'jaamam', 'regular', 'today', 'kaalam', 'nightmute', 'wallwords'];
 export const TITLE_MAX = 40;
 
 export const defaults = () => ({
-  face: 'classic', palette: 'vaanam', look: 'auto', start: 'fixed', digits: 'tamil', bell: 'off',
-  seconds: true, vinadi: true, jaamam: true, regular: true, today: true, kaalam: true, nightmute: true, title: '',
+  face: 'classic', palette: 'vaanam', look: 'auto', start: 'fixed', digits: 'tamil', bell: 'off', sound: 'mani', alert: 'off',
+  seconds: true, vinadi: true, jaamam: true, regular: true, today: true, kaalam: true, nightmute: true, wallwords: true, title: '',
   place: { lat: PLACES[DEFAULT_CITY][0], lng: PLACES[DEFAULT_CITY][1] }, city: DEFAULT_CITY,
 });
 

@@ -89,9 +89,25 @@
           <p id="note" class="note" role="status" lang="en"></p>
         </fieldset>
         <fieldset>
-          <legend>மணி ஒலி <span lang="en">Bell, while the clock is open</span></legend>
+          <legend>மணி ஒலி <span id="bell-about" lang="en">Bell, while the clock is open</span></legend>
           <div class="seg"><label><input type="radio" name="bell" value="off"><span>வேண்டாம் <small lang="en">Off</small></span></label><label><input type="radio" name="bell" value="nazhigai"><span>ஒவ்வொரு நாழிகை</span></label><label><input type="radio" name="bell" value="jaamam"><span>ஒவ்வொரு ஜாமம்</span></label></div>
+          <div class="seg"><label><input type="radio" name="sound" value="mani"><span>மணி <small lang="en">Bell</small></span></label><label><input type="radio" name="sound" value="sangu"><span>சங்கு <small lang="en">Conch</small></span></label><label><input type="radio" name="sound" value="parai"><span>பறை <small lang="en">Drum</small></span></label></div>
           <div class="seg checks"><label><input type="checkbox" name="nightmute"><span>இரவில் ஒலிக்காது <small lang="en">Silent from sunset to sunrise</small></span></label></div>
+        </fieldset>
+        <fieldset class="phone" hidden>
+          <legend>ராகு காலம் அறிவிப்பு <span lang="en">Warning before ராகு காலம்</span></legend>
+          <div class="seg"><label><input type="radio" name="alert" value="off"><span>வேண்டாம் <small lang="en">Off</small></span></label><label><input type="radio" name="alert" value="half"><span>அரை நாழிகை முன் <small lang="en">12 min</small></span></label><label><input type="radio" name="alert" value="one"><span>ஒரு நாழிகை முன் <small lang="en">24 min</small></span></label></div>
+        </fieldset>
+        <button type="button" id="need" class="plain need wide" hidden></button>
+        <fieldset class="phone" hidden>
+          <legend>ஐந்திணை வால்பேப்பர் <span lang="en">Live wallpaper: a Sangam landscape for each part of the day</span></legend>
+          <button type="button" id="wallpaper" class="plain">முன்னோட்டம் <span lang="en">Preview and set</span></button>
+          <div class="seg checks"><label><input type="checkbox" name="wallwords"><span>நாழிகையைக் காட்டு <small lang="en">Show the நாழிகை on it</small></span></label></div>
+        </fieldset>
+        <fieldset class="phone" hidden>
+          <legend>முகப்புத் திரை விட்ஜெட் <span lang="en">Add a home-screen widget</span></legend>
+          <div class="seg" id="widgets"><button type="button" class="plain" value="0">கடிகாரம் <span lang="en">Clock</span></button><button type="button" class="plain" value="1">சிறியது <span lang="en">Small</span></button><button type="button" class="plain" value="2">தமிழ் தேதி <span lang="en">Date</span></button><button type="button" class="plain" value="3">ராகு காலம்</button></div>
+          <p id="widgets-note" class="note" hidden>முகப்புத் திரையை அழுத்திப் பிடித்து, Widgets-ஐத் தேர்ந்தெடுங்கள். <span lang="en">Press and hold your home screen, then choose Widgets.</span></p>
         </fieldset>
         <fieldset>
           <legend><label for="title-input">உங்கள் பெயர் அல்லது வாசகம் <span lang="en">Your name or a line of text</span></label></legend>

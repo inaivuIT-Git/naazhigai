@@ -3,8 +3,25 @@
     <string name="app_name">நாழிகை</string>
     <string name="widget_name">நாழிகை கடிகாரம்</string>
     <string name="widget_about">The current நாழிகை and ஜாமம் on your home screen</string>
+    <string name="small_name">சிறிய நாழிகை</string>
+    <string name="small_about">A small dial with the current நாழிகை</string>
+    <string name="date_name">தமிழ் தேதி</string>
+    <string name="date_about">Today\'s Tamil date and weekday</string>
+    <string name="rahu_name">ராகு காலம்</string>
+    <string name="rahu_about">Today\'s ராகு காலம், or the next one</string>
+    <string name="wallpaper_name">ஐந்திணை</string>
+    <string name="wallpaper_about">The Sangam landscape of each part of the day, with the sun and moon</string>
     <color name="paper">#F3F6F4</color>
     <style name="App" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/paper</item>
     </style>
+    <style name="WidgetLine">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:maxLines">1</item>
+    </style>
+    <style name="WidgetLabel" parent="WidgetLine"><item name="android:textColor">#FFB03A</item><item name="android:textSize">13sp</item></style>
+    <style name="WidgetMain" parent="WidgetLine"><item name="android:textColor">#F2EFE4</item><item name="android:textSize">20sp</item><item name="android:textStyle">bold</item></style>
+    <style name="WidgetSub" parent="WidgetLine"><item name="android:textColor">#B4BACF</item><item name="android:textSize">13sp</item></style>
 </resources>

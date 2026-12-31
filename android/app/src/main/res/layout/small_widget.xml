@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_background" android:gravity="center"
+    android:orientation="vertical" android:padding="8dp">
+    <ImageView android:id="@+id/dial" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:contentDescription="@string/small_name" android:scaleType="fitCenter" />
+    <TextView android:id="@+id/nazhigai" style="@style/WidgetMain" android:textSize="16sp" android:text="நாழிகை" />
+</LinearLayout>

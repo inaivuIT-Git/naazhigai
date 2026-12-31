@@ -49,6 +49,10 @@ export function starAt(now) {
   return { n, name: STARS[n], until };
 }
 
+/** When the Sun last entered `month`'s sign, looking back from `by`. */
+export const monthEntered = (month, by) =>
+  bisect((d) => diff(sunSidereal(d), month * 30), new Date(by.getTime() - 33 * DAY), by);
+
 /**
  * Tamil month (0–11) and day for the day of `solar`. A month starts on the day the Sun enters
  * the sign if that happens before sunset, otherwise the next day.
@@ -58,7 +62,7 @@ export function tamilDate(solar, { lat, lng }) {
   const dayNo = (d) => Math.floor((d.getTime() + shift) / DAY);
   const { sunset } = solar;
   const month = Math.floor(sunSidereal(sunset) / 30);
-  const entered = bisect((d) => diff(sunSidereal(d), month * 30), new Date(sunset.getTime() - 33 * DAY), sunset);
+  const entered = monthEntered(month, sunset);
   let first = dayNo(entered);
   const that = solarDay(new Date(first * DAY + 12 * HOUR - shift), lat, lng);
   if (that && entered > that.sunset) first++;

@@ -1,15 +1,43 @@
 #!/bin/sh
-# Runs on an emulator in CI: opens the real app and draws the widget, saving pictures of both.
+# Runs on an emulator in CI: opens the real app, tries the widgets, wallpaper and reminders, and saves pictures.
 set -ex
+APP=com.inaivuit.naazhigai
 mkdir -p shots
+adb root
+adb wait-for-device
 adb install -r apk/debug/app-debug.apk
 adb install -r apk/androidTest/debug/app-debug-androidTest.apk
 adb logcat -c
-adb shell am start -W -n com.inaivuit.naazhigai/.MainActivity
+adb shell am start -W -n $APP/.MainActivity
 sleep 25
 adb exec-out screencap -p > shots/app.png
-adb logcat -d | grep -E 'chromium|AndroidRuntime|naazhigai' | tail -40 > shots/log.txt || true
-adb shell am instrument -w com.inaivuit.naazhigai.test/androidx.test.runner.AndroidJUnitRunner | tee shots/widget-test.txt
-adb pull /sdcard/Android/data/com.inaivuit.naazhigai/files/widget.png shots/widget.png
-grep -q '^OK' shots/widget-test.txt
+adb shell am instrument -w --no-hidden-api-checks $APP.test/androidx.test.runner.AndroidJUnitRunner | tee shots/test.txt
+for f in widget0 widget1 widget2 widget3 scenes wide; do adb pull /sdcard/Android/data/$APP/files/$f.png shots/ || true; done
+grep -q '^OK' shots/test.txt
+
+# The wallpaper, on the real home screen.
+adb shell input keyevent HOME
+sleep 6
+adb exec-out screencap -p > shots/home.png
+adb shell dumpsys wallpaper | grep -q "$APP/.Wallpaper"
+
+# The bell, with the app closed: set the phone's clock to a few seconds before the next one and wait for it.
+adb shell appops set $APP SCHEDULE_EXACT_ALARM allow
+adb shell settings put global auto_time 0
+BELL=$(adb shell cat /sdcard/Android/data/$APP/files/bell.txt | tr -d '\r')
+adb shell date "@$(( BELL - 12 ))"
+adb shell am broadcast -f 32 -a android.intent.action.TIME_SET -n $APP/.Reminders
+sleep 2
+adb shell dumpsys alarm | grep -A8 "$APP" | head -60 > shots/alarms.txt || true
+adb shell am kill $APP
+for i in 1 2 3 4 5 6 7 8 9 10; do
+  sleep 3
+  if adb shell dumpsys notification --noredact | grep -q 'நாழிகை'; then break; fi
+done
+adb shell cmd statusbar expand-notifications
+sleep 3
+adb exec-out screencap -p > shots/bell.png
+adb logcat -d | grep -E 'chromium|AndroidRuntime|naazhigai|System.out' | tail -80 > shots/log.txt || true
+adb shell dumpsys notification --noredact | grep -A25 "pkg=$APP" | head -60 > shots/notifications.txt
+grep -q 'bell-mani' shots/notifications.txt
 ! grep -q 'FATAL EXCEPTION' shots/log.txt

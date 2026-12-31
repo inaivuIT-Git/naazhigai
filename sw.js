@@ -1,7 +1,8 @@
 // Network first so updates show up straight away; cache only as the offline fallback.
-const CACHE = 'nazhigai-v6';
+const CACHE = 'nazhigai-v7';
 const FILES = ['./', 'style.css', 'app.js', 'nazhigai.js', 'faces.js', 'settings.js', 'places.js', 'extras.js',
   'panchang.js', 'vendor/astronomy.min.js', 'about.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png',
+  'sounds/mani.m4a', 'sounds/sangu.m4a', 'sounds/parai.m4a',
   'fonts/google-sans-tamil.woff2', 'fonts/lora-latin.woff2'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

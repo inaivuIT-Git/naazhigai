@@ -8,21 +8,19 @@ export function wakeAudio() {
   audio ??= new Ctx();
   if (audio.state === 'suspended') audio.resume().catch(() => {});
 }
-/** A small temple bell, made from a few fading tones rather than a sound file. */
-export function ring() {
-  if (!audio || audio.state !== 'running') return false;
-  const t = audio.currentTime + 0.02;
-  for (const [ratio, level, seconds] of [[1, 0.22, 4.5], [2.01, 0.14, 3.2], [2.76, 0.09, 2.2], [5.4, 0.04, 1.1]]) {
-    const osc = audio.createOscillator(), gain = audio.createGain();
-    osc.frequency.value = 620 * ratio;
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(level, t + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
-    osc.connect(gain).connect(audio.destination);
-    osc.start(t);
-    osc.stop(t + seconds + 0.05);
-  }
-  return true;
+const sounds = {};
+/** Plays sounds/<name>.m4a: mani (bell), sangu (conch) or parai (drum). */
+export async function ring(name) {
+  if (!audio) return;
+  sounds[name] ??= fetch(`sounds/${name}.m4a`).then((r) => r.arrayBuffer()).then((b) => audio.decodeAudioData(b));
+  try {
+    const buffer = await sounds[name];
+    if (audio.state !== 'running') return;
+    const play = audio.createBufferSource();
+    play.buffer = buffer;
+    play.connect(audio.destination);
+    play.start();
+  } catch { delete sounds[name]; } // offline before it was ever loaded: try again next time
 }
 
 const STYLES = ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'paint-order', 'opacity',
