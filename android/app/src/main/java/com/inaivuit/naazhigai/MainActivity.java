@@ -67,7 +67,9 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return loader.shouldInterceptRequest(request.getUrl());
+                Uri url = request.getUrl();
+                // Links to "./" mean the clock; files in the app have no such default page.
+                return loader.shouldInterceptRequest(url.toString().endsWith("/") ? Uri.withAppendedPath(url, "index.html") : url);
             }
 
             @Override
@@ -182,7 +184,7 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void sharePicture(String base64) {
+        public void sharePicture(String base64, String text) {
             try {
                 File file = new File(getCacheDir(), "shared/naazhigai.png");
                 file.getParentFile().mkdirs();
@@ -190,6 +192,7 @@ public class MainActivity extends Activity {
                 Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", file);
                 Intent send = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                if (!text.isEmpty()) send.putExtra(Intent.EXTRA_TEXT, text);
                 send.setClipData(android.content.ClipData.newRawUri(null, uri));
                 runOnUiThread(() -> startActivity(Intent.createChooser(send, null)));
             } catch (IOException ignored) { /* no space: nothing to share */ }

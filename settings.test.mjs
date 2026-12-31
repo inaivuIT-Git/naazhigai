@@ -55,5 +55,5 @@ test('every face is a setting, a button and a function', () => {
 
 test('offline cache lists every script', () => {
   const sw = readFileSync(new URL('./sw.js', import.meta.url), 'utf8');
-  for (const f of ['app.js', 'nazhigai.js', 'faces.js', 'settings.js', 'places.js', 'extras.js', 'panchang.js', 'vendor/astronomy.min.js', 'style.css', 'about.html']) assert.ok(sw.includes(`'${f}'`));
+  for (const f of ['app.js', 'nazhigai.js', 'faces.js', 'settings.js', 'places.js', 'extras.js', 'panchang.js', 'vendor/astronomy.min.js', 'style.css', 'about.html', 'birth.html', 'birth.js', 'birth-page.js']) assert.ok(sw.includes(`'${f}'`));
 });

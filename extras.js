@@ -34,7 +34,7 @@ const embeddedFonts = () => (fontCss ??= Promise.all([...document.styleSheets].f
     const data = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
     return `@font-face{font-family:${r.style.getPropertyValue('font-family')};font-weight:400 700;src:url(data:font/woff2;base64,${data}) format("woff2");unicode-range:${r.style.getPropertyValue('unicode-range')}}`;
   })).then((all) => all.join('')).catch(() => { fontCss = undefined; return ''; })); // fall back to the device's font
-/** The dial as a stand-alone image: page styles are copied on to each shape. */
+/** The dial on a canvas of its own: page styles are copied on to each shape. */
 async function dialImage(svg, size) {
   const copy = svg.cloneNode(true);
   const from = svg.querySelectorAll('*'), to = copy.querySelectorAll('*');
@@ -50,10 +50,30 @@ async function dialImage(svg, size) {
   const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
   style.textContent = await embeddedFonts();
   copy.prepend(style);
+  // Browsers can call the image ready before its fonts are, and then leave the words out. One letter in each font,
+  // in the empty top corners, shows when they have arrived; the corners are wiped afterwards.
+  for (const [x, letter] of [[-204, 'அ'], [192, '8']]) {
+    const probe = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    probe.setAttribute('style', `font: 700 10px ${getComputedStyle(document.body).fontFamily}; fill: #000`);
+    probe.setAttribute('x', x);
+    probe.setAttribute('y', -194);
+    probe.textContent = letter;
+    copy.append(probe);
+  }
   const img = new Image();
   img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`;
   await img.decode();
-  return img;
+  const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size });
+  const g = canvas.getContext('2d', { willReadFrequently: true });
+  const box = Math.round(size / 25), corners = [0, size - box];
+  for (let i = 0; i < 40; i++) {
+    g.clearRect(0, 0, size, size);
+    g.drawImage(img, 0, 0, size, size);
+    if (corners.every((x) => g.getImageData(x, 0, box, box).data.some(Boolean))) break;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  for (const x of corners) g.clearRect(x, 0, box, box);
+  return canvas;
 }
 
 /** Draws the card and returns a PNG blob. `lines`: [{ text, size, weight, colour }]. */
@@ -79,4 +99,14 @@ export async function makePicture(svg, { title, lines, paper, ink, footer }) {
   for (const { text, size, weight, colour } of lines) { write(text, y, size, weight, colour); y += size * 1.45; }
   write(footer, H - 48, 32, 500, ink);
   return new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error('no picture'))), 'image/png'));
+}
+
+const android = globalThis.NaazhigaiAndroid; // set by the Android app (android/)
+export const canSharePicture = (file) => Boolean(android || navigator.canShare?.({ files: [file] }));
+/** Opens the phone's share sheet. `text` goes along as the message where the browser allows it. */
+export function sharePicture(file, text) {
+  if (!android) return navigator.share({ files: [file], ...(text && { text }) }).catch(() => {});
+  const reader = new FileReader();
+  reader.onload = () => android.sharePicture(reader.result.split(',')[1], text ?? '');
+  reader.readAsDataURL(file);
 }

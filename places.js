@@ -1,4 +1,4 @@
-// Cities people can choose from: 'தமிழ் (English)': [latitude, longitude].
+// Cities people can choose from: 'தமிழ் (English)': [latitude, longitude, time zone when it is not India's].
 export const DEFAULT_CITY = 'சென்னை (Chennai)';
 export const PLACES = {
   'சென்னை (Chennai)': [13.08, 80.27], 'கோயம்புத்தூர் (Coimbatore)': [11.02, 76.96], 'மதுரை (Madurai)': [9.93, 78.12],
@@ -20,21 +20,23 @@ export const PLACES = {
   'ஹைதராபாத் (Hyderabad)': [17.39, 78.49], 'திருவனந்தபுரம் (Thiruvananthapuram)': [8.52, 76.94], 'கொச்சி (Kochi)': [9.93, 76.27],
   'பாலக்காடு (Palakkad)': [10.79, 76.65], 'மும்பை (Mumbai)': [19.08, 72.88], 'புணே (Pune)': [18.52, 73.86],
   'டெல்லி (Delhi)': [28.61, 77.21], 'கொல்கத்தா (Kolkata)': [22.57, 88.36], 'அகமதாபாத் (Ahmedabad)': [23.02, 72.57],
-  'யாழ்ப்பாணம் (Jaffna)': [9.66, 80.02], 'கொழும்பு (Colombo)': [6.93, 79.86], 'திருகோணமலை (Trincomalee)': [8.59, 81.22],
-  'மட்டக்களப்பு (Batticaloa)': [7.72, 81.70], 'வவுனியா (Vavuniya)': [8.75, 80.50], 'கண்டி (Kandy)': [7.29, 80.64],
-  'சிங்கப்பூர் (Singapore)': [1.35, 103.82], 'கோலாலம்பூர் (Kuala Lumpur)': [3.14, 101.69], 'பினாங்கு (Penang)': [5.41, 100.33],
-  'ஈப்போ (Ipoh)': [4.60, 101.08], 'ஜொகூர் பாரு (Johor Bahru)': [1.49, 103.74],
-  'துபாய் (Dubai)': [25.20, 55.27], 'அபுதாபி (Abu Dhabi)': [24.45, 54.38], 'தோஹா (Doha)': [25.29, 51.53],
-  'குவைத் (Kuwait City)': [29.38, 47.98], 'மஸ்கட் (Muscat)': [23.59, 58.41], 'ரியாத் (Riyadh)': [24.71, 46.68], 'மனாமா (Manama)': [26.23, 50.59],
-  'இலண்டன் (London)': [51.51, -0.13], 'பாரிஸ் (Paris)': [48.86, 2.35], 'பெர்லின் (Berlin)': [52.52, 13.41], 'சூரிச் (Zurich)': [47.38, 8.54],
-  'ஆஸ்லோ (Oslo)': [59.91, 10.75], 'டொராண்டோ (Toronto)': [43.65, -79.38], 'மொண்ட்ரியால் (Montreal)': [45.50, -73.57], 'வான்கூவர் (Vancouver)': [49.28, -123.12],
-  'நியூயார்க் (New York)': [40.71, -74.01], 'நியூ ஜெர்சி (Edison, New Jersey)': [40.52, -74.41], 'சிகாகோ (Chicago)': [41.88, -87.63],
-  'டாலஸ் (Dallas)': [32.78, -96.80], 'ஹூஸ்டன் (Houston)': [29.76, -95.37], 'அட்லாண்டா (Atlanta)': [33.75, -84.39],
-  'சான் ஹோசே (San Jose)': [37.34, -121.89], 'சியாட்டில் (Seattle)': [47.61, -122.33], 'லாஸ் ஏஞ்சலஸ் (Los Angeles)': [34.05, -118.24],
-  'சிட்னி (Sydney)': [-33.87, 151.21], 'மெல்போர்ன் (Melbourne)': [-37.81, 144.96], 'பெர்த் (Perth)': [-31.95, 115.86], 'ஆக்லாந்து (Auckland)': [-36.85, 174.76],
-  'டோக்கியோ (Tokyo)': [35.68, 139.69], 'ஹாங்காங் (Hong Kong)': [22.32, 114.17], 'பாங்காக் (Bangkok)': [13.76, 100.50],
-  'போர்ட் லூயிஸ் (Port Louis)': [-20.16, 57.50], 'டர்பன் (Durban)': [-29.86, 31.02], 'ஜோகன்னஸ்பர்க் (Johannesburg)': [-26.20, 28.05],
+  'யாழ்ப்பாணம் (Jaffna)': [9.66, 80.02, 'Asia/Colombo'], 'கொழும்பு (Colombo)': [6.93, 79.86, 'Asia/Colombo'], 'திருகோணமலை (Trincomalee)': [8.59, 81.22, 'Asia/Colombo'],
+  'மட்டக்களப்பு (Batticaloa)': [7.72, 81.70, 'Asia/Colombo'], 'வவுனியா (Vavuniya)': [8.75, 80.50, 'Asia/Colombo'], 'கண்டி (Kandy)': [7.29, 80.64, 'Asia/Colombo'],
+  'சிங்கப்பூர் (Singapore)': [1.35, 103.82, 'Asia/Singapore'], 'கோலாலம்பூர் (Kuala Lumpur)': [3.14, 101.69, 'Asia/Kuala_Lumpur'], 'பினாங்கு (Penang)': [5.41, 100.33, 'Asia/Kuala_Lumpur'],
+  'ஈப்போ (Ipoh)': [4.60, 101.08, 'Asia/Kuala_Lumpur'], 'ஜொகூர் பாரு (Johor Bahru)': [1.49, 103.74, 'Asia/Kuala_Lumpur'],
+  'துபாய் (Dubai)': [25.20, 55.27, 'Asia/Dubai'], 'அபுதாபி (Abu Dhabi)': [24.45, 54.38, 'Asia/Dubai'], 'தோஹா (Doha)': [25.29, 51.53, 'Asia/Qatar'],
+  'குவைத் (Kuwait City)': [29.38, 47.98, 'Asia/Kuwait'], 'மஸ்கட் (Muscat)': [23.59, 58.41, 'Asia/Muscat'], 'ரியாத் (Riyadh)': [24.71, 46.68, 'Asia/Riyadh'], 'மனாமா (Manama)': [26.23, 50.59, 'Asia/Bahrain'],
+  'இலண்டன் (London)': [51.51, -0.13, 'Europe/London'], 'பாரிஸ் (Paris)': [48.86, 2.35, 'Europe/Paris'], 'பெர்லின் (Berlin)': [52.52, 13.41, 'Europe/Berlin'], 'சூரிச் (Zurich)': [47.38, 8.54, 'Europe/Zurich'],
+  'ஆஸ்லோ (Oslo)': [59.91, 10.75, 'Europe/Oslo'], 'டொராண்டோ (Toronto)': [43.65, -79.38, 'America/Toronto'], 'மொண்ட்ரியால் (Montreal)': [45.50, -73.57, 'America/Toronto'], 'வான்கூவர் (Vancouver)': [49.28, -123.12, 'America/Vancouver'],
+  'நியூயார்க் (New York)': [40.71, -74.01, 'America/New_York'], 'நியூ ஜெர்சி (Edison, New Jersey)': [40.52, -74.41, 'America/New_York'], 'சிகாகோ (Chicago)': [41.88, -87.63, 'America/Chicago'],
+  'டாலஸ் (Dallas)': [32.78, -96.80, 'America/Chicago'], 'ஹூஸ்டன் (Houston)': [29.76, -95.37, 'America/Chicago'], 'அட்லாண்டா (Atlanta)': [33.75, -84.39, 'America/New_York'],
+  'சான் ஹோசே (San Jose)': [37.34, -121.89, 'America/Los_Angeles'], 'சியாட்டில் (Seattle)': [47.61, -122.33, 'America/Los_Angeles'], 'லாஸ் ஏஞ்சலஸ் (Los Angeles)': [34.05, -118.24, 'America/Los_Angeles'],
+  'சிட்னி (Sydney)': [-33.87, 151.21, 'Australia/Sydney'], 'மெல்போர்ன் (Melbourne)': [-37.81, 144.96, 'Australia/Melbourne'], 'பெர்த் (Perth)': [-31.95, 115.86, 'Australia/Perth'], 'ஆக்லாந்து (Auckland)': [-36.85, 174.76, 'Pacific/Auckland'],
+  'டோக்கியோ (Tokyo)': [35.68, 139.69, 'Asia/Tokyo'], 'ஹாங்காங் (Hong Kong)': [22.32, 114.17, 'Asia/Hong_Kong'], 'பாங்காக் (Bangkok)': [13.76, 100.50, 'Asia/Bangkok'],
+  'போர்ட் லூயிஸ் (Port Louis)': [-20.16, 57.50, 'Indian/Mauritius'], 'டர்பன் (Durban)': [-29.86, 31.02, 'Africa/Johannesburg'], 'ஜோகன்னஸ்பர்க் (Johannesburg)': [-26.20, 28.05, 'Africa/Johannesburg'],
 };
+
+export const zoneOf = (city) => PLACES[city][2] ?? 'Asia/Kolkata';
 
 const fold = (s) => s.normalize('NFC').toLowerCase().trim();
 /** The one city meant by what was typed: an exact name in either language, or the only match. */

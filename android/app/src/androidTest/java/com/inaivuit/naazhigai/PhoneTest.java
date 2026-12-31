@@ -9,6 +9,7 @@ import android.app.NotificationManager;
 import android.app.WallpaperManager;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.media.MediaPlayer;
@@ -22,10 +23,13 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import org.junit.Before;
+import org.junit.FixMethodOrder;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.junit.runners.MethodSorters;
 
 /** Runs the native parts on a real Android, saving pictures of what they draw. */
+@FixMethodOrder(MethodSorters.NAME_ASCENDING) // zLeaveReady must be last
 @RunWith(AndroidJUnit4.class)
 public class PhoneTest {
     private final Instrumentation test = InstrumentationRegistry.getInstrumentation();
@@ -141,6 +145,47 @@ public class PhoneTest {
         assertTrue(seen, seen.contains("ராகு காலம் இன்னும் ௧௨ நிமிடத்தில்|"));
         assertTrue(manager.getNotificationChannel("bell-parai").getSound().toString().endsWith("/raw/parai"));
         manager.cancelAll();
+    }
+
+    /** Opens the birth card from the clock, fills it in, shares it and goes back to the clock, as a person would. */
+    @Test
+    public void birthCard() throws Exception {
+        MainActivity app = (MainActivity) test.startActivitySync(new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        until(app, "!!document.querySelector('a[href=\"birth.html\"]') && !!document.getElementById('time').textContent");
+        js(app, "document.querySelector('a[href=\"birth.html\"]').click()");
+        until(app, "!!document.getElementById('birth') && !document.getElementById('show').disabled");
+        js(app, "document.getElementById('name').value='மீனா';document.getElementById('date').value='1992-08-14';"
+                + "document.getElementById('clock').value='19:45';document.getElementById('city').value='madurai';document.getElementById('show').click()");
+        until(app, "!document.getElementById('result').hidden && document.getElementById('card').naturalWidth === 1080");
+        assertTrue(js(app, "document.getElementById('card').alt").contains("௩௪ நாழிகை ௦ விநாடி"));
+        assertEquals("false", js(app, "document.getElementById('share').hidden"));
+        Thread.sleep(1500); // scrolls into view
+        save(test.getUiAutomation().takeScreenshot(), "birth");
+        js(app, "document.getElementById('share').click()");
+        Thread.sleep(4000);
+        save(test.getUiAutomation().takeScreenshot(), "share");
+        assertTrue(new File(context.getCacheDir(), "shared/naazhigai.png").length() > 50_000);
+        test.getUiAutomation().performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK);
+        Thread.sleep(1500);
+        js(app, "document.querySelector('nav a[href=\"./\"]').click()");
+        until(app, "!!document.getElementById('time')?.textContent");
+        test.runOnMainSync(app::finish);
+    }
+
+    private String js(MainActivity app, String code) throws Exception {
+        var answer = new java.util.concurrent.ArrayBlockingQueue<String>(1);
+        test.runOnMainSync(() -> app.web.evaluateJavascript(code, v -> answer.add(String.valueOf(v))));
+        String v = answer.poll(10, java.util.concurrent.TimeUnit.SECONDS);
+        assertNotNull(code, v);
+        return v;
+    }
+
+    private void until(MainActivity app, String condition) throws Exception {
+        for (int i = 0; i < 60; i++) {
+            if (js(app, condition).equals("true")) return;
+            Thread.sleep(500);
+        }
+        fail("waited for " + condition);
     }
 
     /** Leaves the phone with the wallpaper on and a bell every நாழிகை, for smoke.sh to look at. */
