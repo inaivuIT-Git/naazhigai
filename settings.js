@@ -27,6 +27,16 @@ export const PALETTES = {
   },
 };
 
+// The birth card's colours for each சிறுபொழுது, so the card carries the sky someone was born under.
+export const SKIES = {
+  காலை: { paper: '#ffeeda', ink: '#33201a', accent: '#b03c14' },
+  நண்பகல்: { paper: '#fdf5d2', ink: '#2c2610', accent: '#875000' },
+  எற்பாடு: { paper: '#fadfc4', ink: '#3a1d10', accent: '#a03410' },
+  மாலை: { paper: '#431c3b', ink: '#fbece4', accent: '#ffb27a' },
+  யாமம்: { paper: '#10162e', ink: '#f2efe4', accent: '#ffb03a' },
+  வைகறை: { paper: '#17324a', ink: '#eef4f4', accent: '#ffc49a' },
+};
+
 const CHOICES = {
   face: ['wheel', 'classic', 'rings', 'vattil'],
   palette: Object.keys(PALETTES),

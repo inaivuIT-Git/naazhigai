@@ -24,6 +24,9 @@ day and night ஜாமம் are quarters of the real day and the real night. L
 திருக்கணித method with Lahiri ayanamsa, the same as the Muttram app; astronomy by
 [astronomy-engine](https://github.com/cosinekitty/astronomy) (MIT, in `vendor/`).
 
+`birth.html` makes a shareable **பிறந்த நாழிகை** card: the நாழிகை someone was born in, counted from that day's
+sunrise at their birthplace, using the clock rules in force there that year. Nothing typed is sent or saved.
+
 There is also a time converter, a bell (while the clock is open; silent from sunset to sunrise unless changed), sharing as a picture, and a page explaining the units.
 
 Run: `python3 -m http.server 4173`, then open http://localhost:4173
@@ -32,7 +35,7 @@ Test: `node --test`
 No build step. To install it on a phone, host the folder on any HTTPS static host and choose "Add to Home Screen".
 
 Code: `nazhigai.js` time maths, `panchang.js` Tamil calendar, `places.js` cities, `settings.js` choices and palettes,
-`faces.js` the drawings, `extras.js` bell and picture, `app.js` ties them together.
+`faces.js` the drawings, `extras.js` bell, picture and sharing, `birth.js` birth card maths, `birth-page.js` the birth card, `app.js` ties them together.
 To add a face, write one function in `faces.js`, list it in `FACES`, and add its name in `settings.js` and `index.html`.
 
 ## Android app

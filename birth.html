@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>பிறந்த நாழிகை · Birth நாழிகை card</title>
+<meta name="description" content="நீங்கள் பிறந்த நாழிகை என்ன? Find the நாழிகை, ஜாமம், Tamil date and நட்சத்திரம் you were born in, and share it as a picture. Free, no sign-up.">
+<link rel="canonical" href="https://naazhigai.inaivuit.com/birth">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://naazhigai.inaivuit.com/birth">
+<meta property="og:title" content="நீங்கள் பிறந்த நாழிகை என்ன?">
+<meta property="og:description" content="பிறந்த தேதி, நேரம், ஊர் கொடுங்கள். உங்கள் நாழிகை அட்டை தயார்.">
+<meta property="og:image" content="https://naazhigai.inaivuit.com/birth-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10162e" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/google-sans-tamil.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<style>
+  main { max-width: 460px; margin: 0 auto; align-items: stretch; justify-content: flex-start; gap: 18px; padding-inline: 16px; }
+  h1 { font-size: clamp(1.5rem, 7vw, 2rem); line-height: 1.4; }
+  h1 + p { line-height: 1.6; }
+  [lang=en] { color: var(--soft); }
+  form { display: grid; gap: 14px; }
+  form label:not(.seg label) { display: grid; gap: 4px; font-size: .95rem; line-height: 1.5; }
+  form label [lang=en], legend [lang=en] { font-size: .85rem; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+  .main { flex-direction: column; justify-content: center; gap: 0; line-height: 1.45; min-height: 54px; padding-block: 5px; font-weight: 650; background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .main [lang=en] { color: inherit; font-weight: 400; }
+  .main:disabled { opacity: .5; }
+  #problem { color: var(--accent); font-weight: 600; }
+  #result { display: grid; gap: 14px; scroll-margin-top: 12px; }
+  #card { display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: 12px; border: 1px solid var(--line); }
+  #result .links .main { flex: 1; }
+  nav.links a:not(.plain) { display: inline-block; padding: 9px 0; line-height: 1.6; }
+  /* Drawn off screen in the card's own colours, then copied into the picture. */
+  .stage { position: absolute; left: -9999px; top: 0; width: 412px;
+    --soft: color-mix(in srgb, var(--ink) 70%, var(--paper)); --line: color-mix(in srgb, var(--ink) 22%, var(--paper)); }
+  @media (prefers-color-scheme: dark) { :root { --paper: #10162e; --accent: #ffb03a; --ink: #f2efe4; color-scheme: dark; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>நீங்கள் பிறந்த நாழிகை என்ன?</h1>
+    <p>நம் முன்னோர் பிறந்த நேரத்தைச் சூரிய உதயத்திலிருந்து நாழிகையில் எண்ணினார்கள். உங்களுடையதைப் பாருங்கள். <span lang="en">Find the நாழிகை you were born in, counted from that day's sunrise.</span></p>
+  </header>
+  <form id="birth">
+    <label><span>பெயர் <span lang="en">Name (optional)</span></span><input id="name" type="text" maxlength="30" autocomplete="off"></label>
+    <div class="two">
+      <label><span>பிறந்த தேதி <span lang="en">Date</span></span><input id="date" type="date" min="1910-01-01" required></label>
+      <label><span>பிறந்த நேரம் <span lang="en">Time</span></span><input id="clock" type="time" required></label>
+    </div>
+    <label><span>பிறந்த ஊர் <span lang="en">City, or the nearest one listed</span></span><input id="city" type="text" list="cities" autocomplete="off" placeholder="சேலம் / Salem" required></label>
+    <datalist id="cities"></datalist>
+    <button id="show" class="plain main" disabled>என் நாழிகையைக் காட்டு <span lang="en">Show my card</span></button>
+    <p id="problem" class="note" role="alert"></p>
+    <p class="fine">நீங்கள் தரும் விவரங்கள் உங்கள் கருவியை விட்டு வெளியே செல்லாது. <span lang="en">Your details stay on this device. They are not sent or saved.</span></p>
+  </form>
+  <section id="result" aria-label="பிறந்த நாழிகை அட்டை" hidden>
+    <img id="card" alt="">
+    <div class="links">
+      <button type="button" id="share" class="plain main">பகிர் <span lang="en">Share</span></button>
+      <a id="save" class="plain main" download="pirandha-naazhigai.png">சேமி <span lang="en">Save</span></a>
+    </div>
+    <form id="look">
+      <fieldset>
+        <legend>எண்கள் <span lang="en">Numerals</span></legend>
+        <div class="seg"><label><input type="radio" name="digits" value="tamil"><span>௧ ௨ ௩</span></label><label><input type="radio" name="digits" value="latin"><span>1 2 3</span></label></div>
+      </fieldset>
+      <div class="seg checks"><label><input type="checkbox" name="dob"><span>பிறந்த தேதி, நேரம் <small lang="en">Show birth date and time</small></span></label></div>
+    </form>
+    <p id="sun"></p>
+    <p id="earlier">சூரிய உதயத்துக்கு முன் பிறந்ததால், மரபுப்படி இது முந்தைய நாள். <span lang="en">You were born before sunrise, so by tradition it still counts as the day before.</span></p>
+    <p class="fine" lang="en">A birth time one minute off moves the result by 2 to 3 விநாடி. A printed ஜாதகம் may use a slightly different sunrise, so its விநாடி can differ. திதி and நட்சத்திரம் follow the திருக்கணித method.</p>
+  </section>
+  <nav class="links">
+    <a href="./">நாழிகை கடிகாரம் <span lang="en">The clock</span></a>
+    <a href="about.html">நாழிகை என்றால் என்ன? <span lang="en">What is நாழிகை?</span></a>
+  </nav>
+</main>
+<div class="stage" id="stage" aria-hidden="true"><svg id="dial" viewBox="-206 -206 412 412"></svg></div>
+<script type="module" src="birth-page.js"></script>
+</body>
+</html>

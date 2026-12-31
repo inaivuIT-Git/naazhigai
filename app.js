@@ -4,7 +4,7 @@ import {
 import { PALETTES, TOGGLES, cleanSettings, colourAt, defaults } from './settings.js';
 import { PLACES, findCity } from './places.js';
 import { FACES } from './faces.js';
-import { makePicture, ring, wakeAudio } from './extras.js';
+import { canSharePicture, makePicture, ring, sharePicture, wakeAudio } from './extras.js';
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
@@ -247,16 +247,11 @@ $('share').addEventListener('click', async () => {
   URL.revokeObjectURL($('picture-img').src);
   $('picture-img').src = $('picture-save').href = URL.createObjectURL(picture);
   $('picture-img').alt = `${lines.map((l) => l.text).join(', ')}`;
-  $('picture-share').hidden = !android && !navigator.canShare?.({ files: [picture] });
+  $('picture-share').hidden = !canSharePicture(picture);
   $('picture-save').hidden = Boolean(android || globalThis.claude); // Claude pages block downloads
   $('picture').showModal();
 });
-$('picture-share').addEventListener('click', () => {
-  if (!android) return navigator.share({ files: [picture] }).catch(() => {});
-  const reader = new FileReader();
-  reader.onload = () => android.sharePicture(reader.result.split(',')[1]);
-  reader.readAsDataURL(picture);
-});
+$('picture-share').addEventListener('click', () => sharePicture(picture));
 $('picture-close').addEventListener('click', () => $('picture').close());
 
 // ---------- start ----------
