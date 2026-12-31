@@ -9,7 +9,6 @@ import android.app.NotificationManager;
 import android.app.WallpaperManager;
 import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.media.MediaPlayer;
@@ -57,10 +56,13 @@ public class PhoneTest {
                 int width = (int) (sizes[i][0] * dp), height = (int) (sizes[i][1] * dp);
                 v.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
                 v.layout(0, 0, width, height);
-                TextView main = v.findViewById(i < 2 ? R.id.nazhigai : R.id.main);
-                assertTrue(main.getText().length() > 3);
-                assertEquals("cut short: " + main.getText(), 0, main.getLayout().getEllipsisCount(0));
-                assertTrue("too wide: " + main.getText(), main.getLayout().getLineWidth(0) <= main.getWidth());
+                for (int id : new int[] {R.id.nazhigai, R.id.jaamam, R.id.range, R.id.main, R.id.sub}) {
+                    TextView words = v.findViewById(id);
+                    if (words == null) continue;
+                    assertTrue(words.getText().length() > 2);
+                    assertEquals("cut short: " + words.getText(), 1, words.getLayout().getLineCount());
+                    assertTrue("too wide: " + words.getText(), words.getLayout().getLineWidth(0) <= words.getWidth());
+                }
                 Bitmap b = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
                 v.draw(new Canvas(b));
                 save(b, "widget" + i);
@@ -82,7 +84,7 @@ public class PhoneTest {
             scenery.paint(c, 360, 800, t, NazhigaiTime.digits(t.nazhigai(), true) + " நாழிகை", NazhigaiTime.POZHUTHU[i] + " · " + scenery.thinai(t), 12.5f);
         }
         save(sheet, "scenes");
-        // A tablet on its side, a few minutes before மாலை, when two scenes are fading.
+        // A tablet on its side, a few minutes before sunset.
         NazhigaiTime t = NazhigaiTime.at(day, true, 13.08, 80.27);
         NazhigaiTime dusk = NazhigaiTime.at(t.solar[1] - 4 * 60_000, true, 13.08, 80.27);
         Bitmap wide = Bitmap.createBitmap(1280, 800, Bitmap.Config.ARGB_8888);
@@ -153,7 +155,6 @@ public class PhoneTest {
         try (FileOutputStream out = new FileOutputStream(new File(context.getExternalFilesDir(null), "bell.txt"))) {
             out.write(Long.toString(bell / 1000).getBytes());
         }
-        assertNotNull(context.getPackageManager().resolveActivity(new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER), 0));
     }
 
     private void save(Bitmap b, String name) {

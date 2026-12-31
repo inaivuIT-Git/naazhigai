@@ -23,8 +23,6 @@ import org.json.JSONObject;
  */
 final class Scenery {
     private static final float W = 1080, H = 2400;
-    /** The last minutes of a சிறுபொழுது fade into the next. */
-    private static final long FADE = 10 * 60_000L;
     private static final double LUNATION = 29.530588853 * 86_400_000, NEW_MOON = 947_182_440_000.0; // 6 January 2000
 
     private record Layer(Path path, Paint paint) {}
@@ -62,25 +60,16 @@ final class Scenery {
             left = (w - W * scale) / 2;
             still = null;
         }
-        long wait = t.pozhuthuUntil() - t.now;
-        float next = wait < FADE ? 1 - (float) wait / FADE : 0;
-        Scene now = scenes[t.pozhuthu], then = scenes[(t.pozhuthu + 1) % 6];
         long key = 31L * (t.now / 60_000) + (title + line).hashCode();
         if (still == null || key != stillFor) {
             stillFor = key;
             if (still == null) still = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
             Canvas s = new Canvas(still);
-            stand(s, now, t);
-            if (next > 0) {
-                s.saveLayerAlpha(0, 0, w, h, Math.round(next * 255));
-                stand(s, then, t);
-                s.restore();
-            }
+            stand(s, scenes[t.pozhuthu], t);
             words(s, title, line);
         }
         c.drawBitmap(still, 0, 0, null);
-        move(c, now, seconds, 1 - next);
-        if (next > 0) move(c, then, seconds, next);
+        move(c, scenes[t.pozhuthu], seconds);
     }
 
     // ---------- what stands still ----------
@@ -134,30 +123,31 @@ final class Scenery {
         float unit = Math.min(width, height) / 1080f;
         paint.setTextAlign(Paint.Align.CENTER);
         paint.setColor(Color.WHITE);
-        paint.setShadowLayer(14 * unit, 0, 2 * unit, 0xAA000000);
-        paint.setTypeface(Typeface.DEFAULT_BOLD);
-        paint.setTextSize(62 * unit);
-        c.drawText(title, width / 2f, height * 0.37f, paint);
-        paint.setTypeface(Typeface.DEFAULT);
-        paint.setTextSize(40 * unit);
-        c.drawText(line, width / 2f, height * 0.37f + 66 * unit, paint);
+        for (int i = 0; i < 2; i++) { // the second pass deepens the shadow, for the pale morning sky
+            paint.setShadowLayer((i == 0 ? 26 : 9) * unit, 0, 2 * unit, 0xDD1A1A1A);
+            paint.setTypeface(Typeface.DEFAULT_BOLD);
+            paint.setTextSize(62 * unit);
+            c.drawText(title, width / 2f, height * 0.37f, paint);
+            paint.setTextSize(42 * unit);
+            c.drawText(line, width / 2f, height * 0.37f + 66 * unit, paint);
+        }
         paint.clearShadowLayer();
     }
 
     // ---------- what moves ----------
-    private void move(Canvas c, Scene s, float time, float alpha) {
+    private void move(Canvas c, Scene s, float time) {
         each(c, () -> {
             for (Life f : s.life) for (int i = 0; i < f.points.length; i += 4)
-                one(c, f, f.points[i], f.points[i + 1], f.points[i + 2], f.points[i + 3], time, alpha);
+                one(c, f, f.points[i], f.points[i + 1], f.points[i + 2], f.points[i + 3], time);
         });
     }
 
-    private void one(Canvas c, Life f, float x, float y, float size, float phase, float time, float alpha) {
+    private void one(Canvas c, Life f, float x, float y, float size, float phase, float time) {
         float wave = (float) Math.sin(time * (0.8 + phase) + phase * 40), pulse = 0.3f + 0.7f * (0.5f + 0.5f * wave);
         paint.setStyle(Paint.Style.FILL);
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setColor(f.colour);
-        paint.setAlpha(Math.round(255 * alpha * (f.kind.equals("birds") ? 0.8f : f.kind.equals("drift") ? 0.6f : pulse)));
+        paint.setAlpha(Math.round(255 * (f.kind.equals("birds") ? 0.8f : f.kind.equals("drift") ? 0.6f : pulse)));
         switch (f.kind) {
             case "fly" -> c.drawCircle(x + 40 * (float) Math.sin(time * 0.3 + phase * 50), y + 26 * (float) Math.sin(time * 0.43 + phase * 90), size, paint);
             case "drift" -> c.drawCircle((x + time * (30 + 50 * phase)) % W, y + 10 * wave, size, paint);

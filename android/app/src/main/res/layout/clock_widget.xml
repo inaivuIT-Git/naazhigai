@@ -4,14 +4,14 @@
     android:background="@drawable/widget_background" android:gravity="center_vertical"
     android:orientation="horizontal" android:padding="10dp">
     <ImageView android:id="@+id/dial" android:layout_width="0dp" android:layout_height="match_parent"
-        android:layout_weight="2" android:contentDescription="@string/widget_name" android:scaleType="fitCenter" />
+        android:layout_weight="4" android:contentDescription="@string/widget_name" android:scaleType="fitCenter" />
     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-        android:layout_marginStart="10dp" android:layout_weight="3" android:orientation="vertical">
+        android:layout_marginStart="10dp" android:layout_weight="7" android:orientation="vertical">
         <TextView android:id="@+id/nazhigai" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:maxLines="1" android:text="நாழிகை" android:textColor="#F2EFE4" android:textSize="22sp" android:textStyle="bold" />
+            android:maxLines="1" android:text="நாழிகை" android:textColor="#F2EFE4" android:textSize="19sp" android:textStyle="bold" />
         <TextView android:id="@+id/jaamam" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:maxLines="1" android:textColor="#FFB03A" android:textSize="14sp" />
+            android:maxLines="1" android:textColor="#FFB03A" android:textSize="12sp" />
         <TextView android:id="@+id/range" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:maxLines="1" android:textColor="#B4BACF" android:textSize="13sp" />
+            android:maxLines="1" android:textColor="#B4BACF" android:textSize="12sp" />
     </LinearLayout>
 </LinearLayout>

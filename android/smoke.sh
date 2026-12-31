@@ -21,6 +21,12 @@ sleep 6
 adb exec-out screencap -p > shots/home.png
 adb shell dumpsys wallpaper | grep -q "$APP/.Wallpaper"
 
+# Android's own preview, as the "Preview and set" button opens it.
+adb shell am start -W -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --ecn android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT $APP/.Wallpaper
+sleep 5
+adb exec-out screencap -p > shots/preview.png
+adb shell input keyevent HOME
+
 # The bell, with the app closed: set the phone's clock to a few seconds before the next one and wait for it.
 adb shell appops set $APP SCHEDULE_EXACT_ALARM allow
 adb shell settings put global auto_time 0

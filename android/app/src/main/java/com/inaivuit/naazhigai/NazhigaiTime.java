@@ -45,8 +45,11 @@ final class NazhigaiTime {
 
     int nazhigai() { return (int) total; }
     long from() { return start + nazhigai() * NAZHIGAI; }
-    /** When this நாழிகை ends. The last one runs on to the next day's start, a minute or two either way. */
-    long until() { return nazhigai() == 59 ? end : from() + NAZHIGAI; }
+    /**
+     * When this நாழிகை ends. The last one runs on to the next day's start: a minute or two either way by the sun, and an
+     * hour on the days when clocks change, which also cut a day short.
+     */
+    long until() { return nazhigai() == 59 ? end : Math.min(end, from() + NAZHIGAI); }
     /** When this ஜாமம் ends. */
     long jaamamUntil() { return jaamam == 7 ? end : at(bound(jaamam + 1, 4)); }
     /** When this சிறுபொழுது ends. */
@@ -61,7 +64,7 @@ final class NazhigaiTime {
     private double bound(int i, int parts) {
         return i <= parts ? sunset * i / parts : sunset + (60 - sunset) * (i - parts) / parts;
     }
-    private long at(double nazhigai) { return start + (long) Math.ceil(nazhigai * NAZHIGAI); }
+    private long at(double nazhigai) { return Math.min(end, start + (long) Math.ceil(nazhigai * NAZHIGAI)); }
 
     static NazhigaiTime at(long now, boolean fromSunrise, double lat, double lng) {
         if (fromSunrise) {

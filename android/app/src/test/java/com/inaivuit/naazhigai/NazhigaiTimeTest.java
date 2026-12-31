@@ -55,11 +55,11 @@ public class NazhigaiTimeTest {
                 NazhigaiTime t = NazhigaiTime.at(now, sunrise, 13.08, 80.27);
                 for (long next : new long[] {t.until(), t.jaamamUntil(), t.pozhuthuUntil()}) assertTrue(next > now && next <= t.end);
                 NazhigaiTime after = NazhigaiTime.at(t.jaamamUntil(), sunrise, 13.08, 80.27);
-                assertEquals((t.jaamam + 1) % 8, after.jaamam);
+                assertEquals(t.jaamamUntil() == t.end ? 0 : t.jaamam + 1, after.jaamam);
                 after = NazhigaiTime.at(t.pozhuthuUntil(), sunrise, 13.08, 80.27);
-                assertEquals((t.pozhuthu + 1) % 6, after.pozhuthu);
+                assertEquals(t.pozhuthuUntil() == t.end ? 0 : t.pozhuthu + 1, after.pozhuthu);
                 after = NazhigaiTime.at(t.until(), sunrise, 13.08, 80.27);
-                assertEquals((t.nazhigai() + 1) % 60, after.nazhigai());
+                assertEquals(t.until() == t.end ? 0 : t.nazhigai() + 1, after.nazhigai());
                 now = t.until();
             }
         }
