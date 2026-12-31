@@ -39,12 +39,12 @@ adb shell dumpsys alarm | grep -A8 "$APP" | head -60 > shots/alarms.txt || true
 adb shell am kill $APP
 for i in 1 2 3 4 5 6 7 8 9 10; do
   sleep 3
-  if adb shell dumpsys notification --noredact | grep -q 'நாழிகை'; then break; fi
+  adb shell dumpsys notification --noredact > shots/notifications.txt
+  if grep -q "NotificationRecord.*pkg=$APP" shots/notifications.txt; then break; fi
 done
 adb shell cmd statusbar expand-notifications
 sleep 3
 adb exec-out screencap -p > shots/bell.png
 adb logcat -d | grep -E 'chromium|AndroidRuntime|naazhigai|System.out' | tail -80 > shots/log.txt || true
-adb shell dumpsys notification --noredact | grep -A25 "pkg=$APP" | head -60 > shots/notifications.txt
-grep -q 'bell-mani' shots/notifications.txt
+grep "NotificationRecord.*pkg=$APP" shots/notifications.txt | grep -q 'bell-mani'
 ! grep -q 'FATAL EXCEPTION' shots/log.txt
