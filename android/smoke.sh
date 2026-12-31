@@ -19,7 +19,8 @@ grep -q '^OK' shots/test.txt
 adb shell input keyevent HOME
 sleep 6
 adb exec-out screencap -p > shots/home.png
-adb shell dumpsys wallpaper | grep -q "$APP/.Wallpaper"
+adb shell dumpsys wallpaper > shots/wallpaper.txt
+grep -q "naazhigai.Wallpaper" shots/wallpaper.txt
 
 # Android's own preview, as the "Preview and set" button opens it.
 adb shell am start -W -a android.service.wallpaper.CHANGE_LIVE_WALLPAPER --ecn android.service.wallpaper.extra.LIVE_WALLPAPER_COMPONENT $APP/.Wallpaper
