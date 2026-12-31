@@ -146,7 +146,7 @@ input:not([type=radio], [type=checkbox]) {
 .note { font-size: .9rem; color: var(--soft); line-height: 1.4; margin-top: 8px; }
 .note:empty { display: none; }
 #wallpaper { margin-bottom: 8px; }
-.need { border-color: var(--accent); flex-wrap: wrap; padding-block: 8px; text-align: left; }
+.need { margin-top: 8px; border-color: var(--accent); flex-wrap: wrap; padding-block: 8px; text-align: left; }
 #reset { grid-column: 1 / -1; justify-self: start; }
 
 @media (orientation: landscape) and (max-height: 560px) {

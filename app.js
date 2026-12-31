@@ -225,12 +225,13 @@ $('locate').addEventListener('click', () => {
 
 form.addEventListener('submit', (e) => e.preventDefault());
 form.addEventListener('input', (e) => { if (e.target.name === 'title') update({ title: e.target.value }); });
-form.addEventListener('change', ({ target: { name, value, checked } }) => {
+form.addEventListener('change', ({ target }) => {
+  const { name, value, checked } = target, fieldset = target.closest('fieldset');
   if (!name || name === 'title' || name === 'city') return;
   update({ [name]: TOGGLES.includes(name) ? checked : value });
   if (name === 'sound' || (name === 'bell' && value !== 'off')) { wakeAudio(); setTimeout(ring, 150, settings.sound); } // let them hear it
   if ((name === 'bell' || name === 'alert') && value !== 'off') android?.askNotifications();
-  if (name === 'bell' || name === 'alert') showNeed();
+  if (name === 'bell' || name === 'alert') { fieldset.append($('need')); showNeed(); } // right where they are looking
 });
 $('reset').addEventListener('click', () => { update(defaults()); syncForm(); say(''); });
 
@@ -248,7 +249,7 @@ function showNeed() {
   }
 }
 if (android) {
-  document.querySelectorAll('.phone').forEach((el) => { el.hidden = false; });
+  $('phone').hidden = false;
   $('bell-about').textContent = 'Bell, also when the app is closed';
   $('need').addEventListener('click', () => android.openPermission($('need').value));
   $('wallpaper').addEventListener('click', () => android.openWallpaper());

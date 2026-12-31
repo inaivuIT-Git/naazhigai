@@ -2,7 +2,7 @@
 // Writes months.txt, the moments the Sun enters each Tamil month, which the app reads instead of carrying the
 // astronomy library, and days.csv, the web clock's answers for many places and times, which the Android tests compare.
 import { writeFileSync } from 'node:fs';
-import { POZHUTHU, dayAround, kaalams, nazhigaiAt, weekdayAt } from '../nazhigai.js';
+import { POZHUTHU, dayAround, kaalams, nazhigaiAt, solarDay, weekdayAt } from '../nazhigai.js';
 import { monthEntered, tamilDate } from '../panchang.js';
 
 const months = [];
@@ -17,7 +17,7 @@ for (const [lat, lng] of [[13.08, 80.27], [1.35, 103.82], [51.51, -0.13], [-33.8
   for (let i = 0; i < 400; i++) {
     const now = new Date(Date.UTC(2026, 0, 1) + i * 79261000 * 21), place = { lat, lng }; // 21 years
     const day = dayAround(now, 'sunrise', place);
-    if (!day.solar) { rows.push([+now, lat, lng, 'none'].join()); continue; }
+    if (!solarDay(now, lat, lng)) { rows.push([+now, lat, lng, 'none'].join()); continue; }
     const t = nazhigaiAt(now, day.start, day.bounds), [rahu] = kaalams(day.solar, lng), date = tamilDate(day.solar, place);
     rows.push([+now, lat, lng, +day.start, t.nazhigai, t.jaamam, POZHUTHU.indexOf(t.pozhuthu), weekdayAt(day.solar.sunrise, lng),
       Math.round(+rahu.start / 1000), Math.round(+rahu.end / 1000), date.month, date.day, +day.until].join());
