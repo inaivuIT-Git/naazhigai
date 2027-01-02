@@ -5,7 +5,7 @@ import { adaippuNote, birthPalan, passingPalan, remembrance } from './palan.js';
 import { MONTHS, STARS, thithiNo } from './panchang.js';
 import { PLACES, findCity, zoneOf } from './places.js';
 import { cleanSettings } from './settings.js';
-import { makeSheet } from './sheet.js';
+import { keepPdf, makeSheet } from './sheet.js';
 
 const $ = (id) => document.getElementById(id);
 const kind = $('ask').elements.kind;
@@ -143,17 +143,11 @@ function sheet() {
     ],
   };
 }
-$('pdf').hidden = Boolean(globalThis.NaazhigaiAndroid); // the app has no way to save it yet
 $('pdf').addEventListener('click', async () => {
   $('pdf').disabled = true;
   $('pdf-problem').textContent = '';
   try {
-    const url = URL.createObjectURL(await makeSheet(sheet()));
-    const link = el('a', '', { href: url, download: kind.value === 'passing' ? 'ninaivu-kattam.pdf' : 'jathagam.pdf' });
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    await keepPdf(await makeSheet(sheet()), kind.value === 'passing' ? 'ninaivu-kattam.pdf' : 'jathagam.pdf');
   } catch { $('pdf-problem').textContent = 'PDF உருவாக்க முடியவில்லை. மீண்டும் முயலுங்கள். (The PDF could not be made. Please try again.)'; }
   $('pdf').disabled = false;
 });

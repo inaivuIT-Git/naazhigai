@@ -28,6 +28,7 @@ day and night ஜாமம் are quarters of the real day and the real night. L
 sunrise at their birthplace, using the clock rules in force there that year. Nothing typed is sent or saved.
 
 `jathagam.html` draws a birth or passing chart (`chart.js`), with what tradition says of it (`palan.js`) and, for a passing, the next days of remembrance.
+`porutham.html` compares two birth stars by the ten பொருத்தம் (`porutham.js`). Where books differ on a rule it gives ½ and says so.
 
 There is also a time converter, a bell (while the clock is open; silent from sunset to sunrise unless changed), sharing as a picture, and a page explaining the units.
 

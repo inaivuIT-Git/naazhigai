@@ -137,6 +137,22 @@ export async function makeSheet({ title, details, count, note, sections, footer 
   return new Blob([pdf(pictures, title)], { type: 'application/pdf' });
 }
 
+/** Gives the PDF to the person: a download, or in the Android app (android/) a screen for choosing where it goes. */
+export async function keepPdf(file, name) {
+  const android = globalThis.NaazhigaiAndroid;
+  if (android) {
+    const reader = new FileReader();
+    await new Promise((ok, no) => { reader.onload = ok; reader.onerror = no; reader.readAsDataURL(file); });
+    android.savePdf(reader.result.split(',')[1], name);
+    return;
+  }
+  const url = URL.createObjectURL(file), link = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
 /** A PDF with one full-page JPEG on each page. */
 export function pdf(pictures, title) {
   const parts = [], at = [], bytes = new TextEncoder();
