@@ -191,13 +191,14 @@ public class PhoneTest {
             until(app, "!!document.getElementById('time')?.textContent");
             js(app, "document.querySelector('[name=face][value=" + face + "]').click()");
             Thread.sleep(1500);
+            assertEquals("no number is cut off on " + face, "true", js(app, "(() => { const d = document.getElementById('dial'), v = d.viewBox.baseVal; return [...d.querySelectorAll('text')].every((t) => { const m = t.getBBox(); return m.x >= v.x - 0.5 && m.x + m.width <= v.x + v.width + 0.5; }); })()"));
             save(test.getUiAutomation().takeScreenshot(), "store-" + face);
         }
         js(app, "document.querySelector('[name=face][value=classic]').click()");
         js(app, "document.getElementById('phone').open = true; document.getElementById('phone').scrollIntoView()");
         Thread.sleep(1500);
         save(test.getUiAutomation().takeScreenshot(), "store-phone");
-        js(app, "document.getElementById('more').open = true; document.querySelector('[name=bell]').closest('fieldset').scrollIntoView()");
+        js(app, "document.getElementById('more').open = true; document.querySelector('[name=bell][value=nazhigai]').click(); document.querySelector('[name=bell]').closest('fieldset').scrollIntoView()");
         Thread.sleep(1500);
         save(test.getUiAutomation().takeScreenshot(), "store-bell");
         test.runOnMainSync(app::finish);
