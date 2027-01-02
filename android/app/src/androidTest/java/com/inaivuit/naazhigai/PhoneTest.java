@@ -147,6 +147,17 @@ public class PhoneTest {
         manager.cancelAll();
     }
 
+    /** What the privacy policy promises: no internet, and the policy itself opens inside the app. */
+    @Test
+    public void privacy() throws Exception {
+        assertEquals(android.content.pm.PackageManager.PERMISSION_DENIED, context.checkSelfPermission("android.permission.INTERNET"));
+        MainActivity app = (MainActivity) test.startActivitySync(new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        until(app, "!!document.querySelector('a[href=\\"privacy.html\\"]')");
+        js(app, "document.querySelector('a[href=\\"privacy.html\\"]').click()");
+        until(app, "location.pathname.endsWith('privacy.html') && !!document.querySelector('a[href^=mailto]')");
+        test.runOnMainSync(app::finish);
+    }
+
     /** Opens the birth card from the clock, fills it in, shares it and goes back to the clock, as a person would. */
     @Test
     public void birthCard() throws Exception {
