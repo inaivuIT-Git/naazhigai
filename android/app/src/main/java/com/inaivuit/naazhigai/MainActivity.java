@@ -22,6 +22,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
@@ -30,14 +31,17 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.webkit.WebViewAssetLoader;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import org.json.JSONException;
 
 /** Shows the clock from files inside the app, so it opens without internet. */
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
-    private static final int ASK_LOCATION = 1, ASK_NOTIFICATIONS = 2;
+    private static final int ASK_LOCATION = 1, ASK_NOTIFICATIONS = 2, SAVE_PDF = 3;
     WebView web;
     private FrameLayout frame;
     private GeolocationPermissions.Callback locationCallback;
@@ -101,6 +105,28 @@ public class MainActivity extends Activity {
         if (code != ASK_LOCATION || locationCallback == null) return;
         locationCallback.invoke(locationOrigin, results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED, false);
         locationCallback = null;
+    }
+
+    /** A chart waiting for the person to choose where to keep it. A file, because Android may close the app meanwhile. */
+    private File waitingPdf() { return new File(getCacheDir(), "chart.pdf"); }
+
+    private void say(int words) { runOnUiThread(() -> Toast.makeText(getApplicationContext(), words, Toast.LENGTH_LONG).show()); }
+
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        if (code != SAVE_PDF) { super.onActivityResult(code, result, data); return; }
+        Uri to = result == RESULT_OK && data != null ? data.getData() : null;
+        if (to == null) { waitingPdf().delete(); return; } // they went back
+        new Thread(() -> { // the chosen place can be a slow one, such as an online drive
+            try (InputStream in = new FileInputStream(waitingPdf()); OutputStream out = getContentResolver().openOutputStream(to, "wt")) {
+                if (out == null) throw new IOException("cannot write there");
+                byte[] part = new byte[65536];
+                for (int n; (n = in.read(part)) > 0; ) out.write(part, 0, n);
+                out.flush();
+                say(R.string.pdf_saved);
+            } catch (IOException | RuntimeException e) { say(R.string.pdf_failed); } // other apps' storage can throw anything
+            waitingPdf().delete();
+        }).start();
     }
 
     @Override
@@ -180,6 +206,21 @@ public class MainActivity extends Activity {
                 var bars = WindowCompat.getInsetsController(getWindow(), frame);
                 bars.setAppearanceLightStatusBars(!dark);
                 bars.setAppearanceLightNavigationBars(!dark);
+            });
+        }
+
+        /** Opens Android's own screen for choosing where a file goes, which needs no permission. */
+        @JavascriptInterface
+        public void savePdf(String base64, String name) {
+            try (FileOutputStream out = new FileOutputStream(waitingPdf())) {
+                out.write(Base64.decode(base64, Base64.DEFAULT));
+            } catch (IOException e) { say(R.string.pdf_failed); return; }
+            Intent choose = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("application/pdf").putExtra(Intent.EXTRA_TITLE, name);
+            runOnUiThread(() -> {
+                try {
+                    startActivityForResult(choose, SAVE_PDF);
+                } catch (ActivityNotFoundException e) { waitingPdf().delete(); say(R.string.pdf_failed); }
             });
         }
 

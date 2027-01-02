@@ -17,7 +17,8 @@ adb shell am start -W -n $APP/.MainActivity
 sleep 25
 adb exec-out screencap -p > shots/app.png
 adb shell am instrument -w --no-hidden-api-checks $APP.test/androidx.test.runner.AndroidJUnitRunner | tee shots/test.txt
-for f in widget0 widget1 widget2 widget3 scenes wide birth share store-classic store-wheel store-rings store-vattil store-phone store-bell; do adb pull /sdcard/Android/data/$APP/files/$f.png shots/ || true; done
+for f in widget0 widget1 widget2 widget3 scenes wide birth share jathagam passing pdf-save pdf-saved store-classic store-wheel store-rings store-vattil store-phone store-bell; do adb pull /sdcard/Android/data/$APP/files/$f.png shots/ || true; done
+adb pull /sdcard/Download/ninaivu-kattam.pdf shots/ || true
 grep -q '^OK' shots/test.txt
 
 # The wallpaper, on the real home screen.

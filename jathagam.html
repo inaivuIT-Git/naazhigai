@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ஜாதகக் கட்டம் · Birth and remembrance chart</title>
+<meta name="description" content="பிறந்த அல்லது மறைந்த நாழிகைக்கான ராசிக் கட்டம், நவாம்சம், லக்னம், நட்சத்திரம், திதி. Free Tamil birth chart and remembrance-day finder, no sign-up.">
+<link rel="canonical" href="https://naazhigai.inaivuit.com/jathagam">
+<meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10162e" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/google-sans-tamil.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<style>
+  main { max-width: 560px; margin: 0 auto; align-items: stretch; justify-content: flex-start; gap: 18px; padding-inline: 16px; }
+  h1 { font-size: clamp(1.5rem, 7vw, 2rem); line-height: 1.4; }
+  h1 + p, #result p { line-height: 1.6; }
+  h2 { font-size: 1.2rem; line-height: 1.45; margin-top: 12px; }
+  [lang=en] { color: var(--soft); }
+  h2 [lang=en] { font-size: .9rem; font-weight: 400; }
+  form { display: grid; gap: 14px; }
+  form label:not(.seg label) { display: grid; gap: 4px; font-size: .95rem; line-height: 1.5; }
+  form label [lang=en], legend [lang=en] { font-size: .85rem; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+  .main { flex-direction: column; justify-content: center; line-height: 1.45; min-height: 54px; padding-block: 5px; font-weight: 650; background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .main [lang=en] { color: inherit; font-weight: 400; }
+  .main:disabled { opacity: .5; }
+  #pdf { width: 100%; }
+  #problem, #pdf-problem { color: var(--accent); font-weight: 600; }
+  #result { display: grid; gap: 14px; scroll-margin-top: 12px; }
+  #result > *, #result section { min-width: 0; }
+  .count { font-size: clamp(1.4rem, 6.5vw, 1.9rem); font-weight: 700; line-height: 1.4; color: var(--accent); }
+  .box { display: grid; grid-template: repeat(4, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); aspect-ratio: 1; border: 1.5px solid var(--ink); font-weight: 650; }
+  .box > div { border: .75px solid var(--ink); padding: 4px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0 7px; line-height: 1.45; font-size: clamp(.82rem, 3.9vw, 1.1rem); }
+  .box .full { font-size: clamp(.68rem, 3vw, .95rem); gap: 0 5px; padding: 2px; line-height: 1.3; }
+  .box .lagna { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .box .mid { grid-area: 2 / 2 / 4 / 4; flex-direction: column; align-items: center; text-align: center; }
+  .box .mid small { font-weight: 400; font-size: .85rem; }
+  .box i { font-style: normal; color: var(--accent); }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 7px 16px; line-height: 1.5; }
+  .facts dt { color: var(--soft); } .facts dd { margin: 0; font-weight: 600; text-align: right; }
+  .points { list-style: none; margin: 0; padding: 0; display: grid; }
+  .points li { padding: 10px 0; border-bottom: 1px solid var(--line); line-height: 1.55; }
+  .points li > * { display: block; }
+  .points [lang=en] { font-size: .9rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  td, th { text-align: left; padding: 7px 6px 7px 0; border-bottom: 1px solid var(--line); line-height: 1.45; vertical-align: top; }
+  summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 650; }
+  tr.now td { color: var(--accent); font-weight: 650; }
+  nav.links a { display: inline-block; padding: 9px 0; line-height: 1.6; }
+  [hidden] { display: none !important; }
+  @media (prefers-color-scheme: dark) { :root { --paper: #10162e; --accent: #ffb03a; --ink: #f2efe4; color-scheme: dark; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>ஜாதகக் கட்டம்</h1>
+    <p>ஒரு நாழிகையில் வானம் எப்படி இருந்தது என்று பாருங்கள். <span lang="en">See the sky of a birth or a passing, and what tradition says of it.</span></p>
+  </header>
+  <form id="ask">
+    <fieldset>
+      <legend>எதற்காக? <span lang="en">Chart for</span></legend>
+      <div class="seg"><label><input type="radio" name="kind" value="birth" checked><span>பிறப்பு <small lang="en">Birth</small></span></label><label><input type="radio" name="kind" value="passing"><span>மறைவு <small lang="en">Passing</small></span></label></div>
+    </fieldset>
+    <label><span>பெயர் <span lang="en">Name (optional)</span></span><input id="name" type="text" maxlength="30" autocomplete="off"></label>
+    <div class="two">
+      <label><span>தேதி <span lang="en">Date</span></span><input id="date" type="date" min="1910-01-01" required></label>
+      <label><span>நேரம் <span lang="en">Time</span></span><input id="clock" type="time" required></label>
+    </div>
+    <label><span>ஊர் <span lang="en">City, or the nearest one listed</span></span><input id="city" type="text" list="cities" autocomplete="off" placeholder="சேலம் / Salem" required></label>
+    <datalist id="cities"></datalist>
+    <button id="show" class="plain main" disabled>கட்டத்தைக் காட்டு <span lang="en">Show the chart</span></button>
+    <p id="problem" class="note" role="alert"></p>
+    <p class="fine">நீங்கள் தரும் விவரங்கள் உங்கள் கருவியை விட்டு வெளியே செல்லாது. <span lang="en">Your details stay on this device. They are not sent or saved.</span></p>
+  </form>
+  <div id="result" hidden>
+    <section><h2 id="who" tabindex="-1"></h2><p class="count" id="count"></p><p id="earlier">சூரிய உதயத்துக்கு முன் என்பதால், மரபுப்படி இது முந்தைய நாள். <span lang="en">Before sunrise, so by tradition it counts as the day before.</span></p></section>
+    <div><button type="button" id="pdf" class="plain main">PDF பதிவிறக்கு <span lang="en">Download PDF</span></button><p id="pdf-problem" class="note" role="alert"></p></div>
+    <section id="adaippu"><h2>அடைப்பு <span lang="en">House-closing period (தனிஷ்டா பஞ்சமி)</span></h2><ul class="points" id="closed"></ul></section>
+    <section id="memory"><h2>நினைவு நாள் <span lang="en">Days of remembrance (திவசம்)</span></h2><ul class="points" id="days"></ul>
+      <p class="fine">அதே தமிழ் மாதம், அதே திதி. குடும்ப வழக்கப்படி நாள் மாறலாம்; உங்கள் புரோகிதரிடம் உறுதி செய்யுங்கள். <span lang="en">The same Tamil month and திதி. Family customs differ, so please confirm with your priest.</span></p></section>
+    <section><h2>ராசிக் கட்டம் <span lang="en">Chart</span></h2><div class="box" id="rasi" role="img"></div></section>
+    <dl class="facts" id="facts"></dl>
+    <section><h2>மரபில் நல்லவை <span lang="en">What tradition counts as good</span></h2><ul class="points" id="good"></ul></section>
+    <section id="care"><h2>கவனிக்க வேண்டியவை <span lang="en">What it says to take care over</span></h2><ul class="points" id="careful"></ul></section>
+    <p class="fine" id="belief"></p>
+    <details id="periods"><summary>தசை <span lang="en">Periods (விம்சோத்தரி)</span></summary><table id="dasa"></table></details>
+    <details><summary>நவாம்சம் <span lang="en">Navamsa chart</span></summary><div class="box" id="navamsa" role="img"></div></details>
+    <details><summary>கிரக நிலை <span lang="en">Planet positions</span></summary><table id="planets"></table></details>
+    <p class="fine" lang="en" id="method">திருக்கணித method with Lahiri ayanamsa; ராகு and கேது are mean positions. A வாக்கிய ஜாதகம் can differ. The லக்னம் changes about every two hours, so a birth time a few minutes off can change it.</p>
+  </div>
+  <nav class="links">
+    <a href="./">நாழிகை கடிகாரம் <span lang="en">The clock</span></a>
+    <a href="birth.html">பிறந்த நாழிகை அட்டை <span lang="en">Birth card</span></a>
+    <a href="privacy.html">தனியுரிமை <span lang="en">Privacy</span></a>
+  </nav>
+</main>
+<script type="module" src="jathagam.js"></script>
+</body>
+</html>

@@ -15,6 +15,7 @@ import android.graphics.Canvas;
 import android.media.MediaPlayer;
 import android.service.notification.StatusBarNotification;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -181,6 +182,65 @@ public class PhoneTest {
         js(app, "document.querySelector('nav a[href=\"./\"]').click()");
         until(app, "!!document.getElementById('time')?.textContent");
         test.runOnMainSync(app::finish);
+    }
+
+    /** Opens the chart page from the clock, makes a passing chart, and keeps its PDF through Android's own screen. */
+    @Test
+    public void jathagam() throws Exception {
+        MainActivity app = (MainActivity) test.startActivitySync(new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        until(app, "!!document.querySelector('a[href=\"jathagam.html\"]') && !!document.getElementById('time').textContent");
+        js(app, "document.querySelector('a[href=\"jathagam.html\"]').click()");
+        until(app, "!!document.getElementById('rasi') && !document.getElementById('show').disabled");
+        chart(app, "birth", "1992-08-14", "19:45", "madurai");
+        assertTrue(js(app, "document.getElementById('count').textContent").contains("௩௪ நாழிகை ௦ விநாடி"));
+        assertEquals("true", js(app, "document.getElementById('adaippu').hidden"));
+        assertEquals("nothing wider than the phone", "true", js(app, "document.documentElement.scrollWidth <= innerWidth"));
+        js(app, "document.getElementById('rasi').scrollIntoView()");
+        Thread.sleep(1500);
+        save(test.getUiAutomation().takeScreenshot(), "jathagam");
+
+        chart(app, "passing", "2027-01-01", "14:45", "salem");
+        assertTrue(js(app, "document.getElementById('closed').textContent").contains("2 மாதம் · 1 Mar 2027 வரை"));
+        Thread.sleep(1500);
+        save(test.getUiAutomation().takeScreenshot(), "passing");
+        shell("rm -f /sdcard/Download/ninaivu-kattam.pdf");
+        js(app, "document.getElementById('pdf').click()");
+        boolean pressed = false;
+        for (int i = 0; i < 40 && !pressed; i++) {
+            Thread.sleep(500);
+            AccessibilityNodeInfo screen = test.getUiAutomation().getRootInActiveWindow();
+            if (screen == null || context.getPackageName().equals(String.valueOf(screen.getPackageName()))) continue;
+            for (AccessibilityNodeInfo n : screen.findAccessibilityNodeInfosByText("Save"))
+                if (!pressed && n.isClickable() && n.isEnabled() && "save".equalsIgnoreCase(String.valueOf(n.getText()))) {
+                    save(test.getUiAutomation().takeScreenshot(), "pdf-save");
+                    pressed = n.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+                }
+        }
+        Thread.sleep(1500);
+        save(test.getUiAutomation().takeScreenshot(), "pdf-saved");
+        assertTrue("found the Save button", pressed);
+        String size = shell("stat -c %s /sdcard/Download/ninaivu-kattam.pdf").trim();
+        assertTrue("kept: " + size, size.matches("\\d+") && Integer.parseInt(size) > 200_000);
+        assertFalse("no copy stays in the app", new File(context.getCacheDir(), "chart.pdf").exists());
+        assertEquals("false", js(app, "document.getElementById('result').hidden")); // the chart is still there
+        assertEquals("\"\"", js(app, "document.getElementById('pdf-problem').textContent"));
+        test.runOnMainSync(app::finish);
+    }
+
+    private void chart(MainActivity app, String kind, String date, String time, String city) throws Exception {
+        js(app, "document.querySelector('[name=kind][value=" + kind + "]').click();document.getElementById('name').value='மீனா';"
+                + "document.getElementById('date').value='" + date + "';document.getElementById('clock').value='" + time + "';"
+                + "document.getElementById('city').value='" + city + "';document.getElementById('show').click()");
+        until(app, "!document.getElementById('result').hidden");
+    }
+
+    private String shell(String command) throws IOException {
+        try (var in = new android.os.ParcelFileDescriptor.AutoCloseInputStream(test.getUiAutomation().executeShellCommand(command))) {
+            var out = new java.io.ByteArrayOutputStream();
+            byte[] part = new byte[4096];
+            for (int n; (n = in.read(part)) > 0; ) out.write(part, 0, n);
+            return out.toString();
+        }
     }
 
     /** Pictures of the real app for the Play Store page. */
