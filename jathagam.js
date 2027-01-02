@@ -5,6 +5,7 @@ import { adaippuNote, birthPalan, passingPalan, remembrance } from './palan.js';
 import { MONTHS, STARS, thithiNo } from './panchang.js';
 import { PLACES, findCity, zoneOf } from './places.js';
 import { cleanSettings } from './settings.js';
+import { makeSheet } from './sheet.js';
 
 const $ = (id) => document.getElementById(id);
 const kind = $('ask').elements.kind;
@@ -20,6 +21,7 @@ const english = (text) => el('span', text, { lang: 'en' });
 
 // The South Indian chart: the signs keep their places, clockwise from மீனம் at the top left.
 const SPOT = [[1, 2], [1, 3], [1, 4], [2, 4], [3, 4], [4, 4], [4, 3], [4, 2], [4, 1], [3, 1], [2, 1], [1, 1]];
+const charts = {}; // what each chart holds, for the PDF
 function grid(box, title, lagna, signOf) {
   const inside = SIGNS.map((_, sign) => Object.keys(PLANETS).filter((k) => signOf(k) === sign));
   const cells = SPOT.map(([row, col], sign) => {
@@ -32,6 +34,7 @@ function grid(box, title, lagna, signOf) {
   const mid = el('div', title, { className: 'mid' });
   mid.append(el('small', 'ல = லக்னம்'));
   box.replaceChildren(...cells, mid);
+  charts[box.id] = { title, cells: inside.map((list, sign) => ({ lagna: sign === lagna, names: list.map((k) => PLANETS[k].short) })) };
   box.ariaLabel = `${title}. லக்னம் ${SIGNS[lagna]}. ` + inside.map((list, s) => list.length && `${SIGNS[s]}: ${list.map((k) => PLANETS[k].name).join(', ')}`).filter(Boolean).join('. ');
 }
 const points = (list, items) => list.replaceChildren(...items.map(({ title, ta, en }) => {
@@ -39,10 +42,12 @@ const points = (list, items) => list.replaceChildren(...items.map(({ title, ta, 
 }));
 const row = (cells, className = '') => { const tr = el('tr', '', { className }); tr.append(...cells.map((c) => el('td', c))); return tr; };
 
+let details = ''; // the date, time and place, for the PDF
 function show({ name, city, passing, date: typedDate }, b) {
   const [lat, lng] = PLACES[city], now = new Date(), c = chartAt(b.at, lat, lng), { planets: p, lagna } = c;
   const date = (d) => d.toLocaleDateString('en-IN', { timeZone: zoneOf(city), day: 'numeric', month: 'short', year: 'numeric' });
   $('who').textContent = `${name ? `${name} · ` : ''}${passing ? 'மறைந்த நாழிகை' : 'பிறந்த நாழிகை'}`;
+  details = `${date(b.at)}, ${b.at.toLocaleTimeString('en-IN', { timeZone: zoneOf(city), hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase()} · ${city}`;
   $('count').textContent = `${num(b.t.nazhigai)} நாழிகை ${num(b.t.vinadi)} விநாடி`;
   $('earlier').hidden = !b.earlier;
   grid($('rasi'), 'ராசி', lagna.sign, (k) => p[k].sign);
@@ -105,6 +110,52 @@ $('ask').addEventListener('submit', (e) => {
   $('result').hidden = false;
   $('who').focus({ preventScroll: true });
   $('result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
+
+// ---------- the same result as a PDF, read from the page so that the two always agree ----------
+function sheet() {
+  const shown = (id) => !$(id).hidden;
+  const heading = (box) => {
+    const h = box.querySelector('h2, summary'), en = h.querySelector('[lang=en]')?.textContent ?? '';
+    return { heading: h.textContent.slice(0, h.textContent.length - en.length).trim(), en };
+  };
+  const items = (list) => [...$(list).children].map((li) => { const [title, ta, en] = [...li.children].map((x) => x.textContent); return { title, ta, en }; });
+  const rows = (table) => ({
+    rows: [...$(table).rows].map((r) => [...r.cells].map((c) => c.textContent)),
+    now: [...$(table).rows].findIndex((r) => r.className === 'now'),
+  });
+  const fine = (box) => ({ fine: box.querySelector('.fine').textContent });
+  const names = [...$('facts').querySelectorAll('dt')].map((x) => x.textContent), values = [...$('facts').querySelectorAll('dd')].map((x) => x.textContent);
+  return {
+    title: $('who').textContent, details, count: $('count').textContent, note: shown('earlier') ? $('earlier').textContent : '',
+    footer: 'naazhigai.inaivuit.com/jathagam',
+    sections: [
+      ...(shown('adaippu') ? [{ ...heading($('adaippu')), items: items('closed') }] : []),
+      ...(shown('memory') ? [{ ...heading($('memory')), items: items('days') }, fine($('memory'))] : []),
+      { ...heading($('rasi').parentElement), charts: [charts.rasi, charts.navamsa] },
+      { facts: names.map((n, i) => [n, values[i]]) },
+      { ...heading($('good').parentElement), items: items('good') },
+      ...(shown('care') ? [{ ...heading($('care')), items: items('careful') }] : []),
+      { fine: $('belief').textContent },
+      ...(shown('periods') ? [{ ...heading($('periods')), ...rows('dasa') }] : []),
+      { ...heading($('planets').parentElement), ...rows('planets') },
+      { fine: $('method').textContent },
+    ],
+  };
+}
+$('pdf').hidden = Boolean(globalThis.NaazhigaiAndroid); // the app has no way to save it yet
+$('pdf').addEventListener('click', async () => {
+  $('pdf').disabled = true;
+  $('pdf-problem').textContent = '';
+  try {
+    const url = URL.createObjectURL(await makeSheet(sheet()));
+    const link = el('a', '', { href: url, download: kind.value === 'passing' ? 'ninaivu-kattam.pdf' : 'jathagam.pdf' });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch { $('pdf-problem').textContent = 'PDF உருவாக்க முடியவில்லை. மீண்டும் முயலுங்கள். (The PDF could not be made. Please try again.)'; }
+  $('pdf').disabled = false;
 });
 // A chart for a birth must not stay on screen under "passing", or the other way round.
 $('ask').addEventListener('change', (e) => { if (e.target.name === 'kind') $('result').hidden = true; });

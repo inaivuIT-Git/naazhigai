@@ -26,7 +26,8 @@
   .main { flex-direction: column; justify-content: center; line-height: 1.45; min-height: 54px; padding-block: 5px; font-weight: 650; background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .main [lang=en] { color: inherit; font-weight: 400; }
   .main:disabled { opacity: .5; }
-  #problem { color: var(--accent); font-weight: 600; }
+  #pdf { width: 100%; }
+  #problem, #pdf-problem { color: var(--accent); font-weight: 600; }
   #result { display: grid; gap: 14px; scroll-margin-top: 12px; }
   #result > *, #result section { min-width: 0; }
   .count { font-size: clamp(1.4rem, 6.5vw, 1.9rem); font-weight: 700; line-height: 1.4; color: var(--accent); }
@@ -76,6 +77,7 @@
   </form>
   <div id="result" hidden>
     <section><h2 id="who" tabindex="-1"></h2><p class="count" id="count"></p><p id="earlier">சூரிய உதயத்துக்கு முன் என்பதால், மரபுப்படி இது முந்தைய நாள். <span lang="en">Before sunrise, so by tradition it counts as the day before.</span></p></section>
+    <div><button type="button" id="pdf" class="plain main">PDF பதிவிறக்கு <span lang="en">Download PDF</span></button><p id="pdf-problem" class="note" role="alert"></p></div>
     <section id="adaippu"><h2>அடைப்பு <span lang="en">House-closing period (தனிஷ்டா பஞ்சமி)</span></h2><ul class="points" id="closed"></ul></section>
     <section id="memory"><h2>நினைவு நாள் <span lang="en">Days of remembrance (திவசம்)</span></h2><ul class="points" id="days"></ul>
       <p class="fine">அதே தமிழ் மாதம், அதே திதி. குடும்ப வழக்கப்படி நாள் மாறலாம்; உங்கள் புரோகிதரிடம் உறுதி செய்யுங்கள். <span lang="en">The same Tamil month and திதி. Family customs differ, so please confirm with your priest.</span></p></section>
@@ -87,7 +89,7 @@
     <details id="periods"><summary>தசை <span lang="en">Periods (விம்சோத்தரி)</span></summary><table id="dasa"></table></details>
     <details><summary>நவாம்சம் <span lang="en">Navamsa chart</span></summary><div class="box" id="navamsa" role="img"></div></details>
     <details><summary>கிரக நிலை <span lang="en">Planet positions</span></summary><table id="planets"></table></details>
-    <p class="fine" lang="en">திருக்கணித method with Lahiri ayanamsa; ராகு and கேது are mean positions. A வாக்கிய ஜாதகம் can differ. The லக்னம் changes about every two hours, so a birth time a few minutes off can change it.</p>
+    <p class="fine" lang="en" id="method">திருக்கணித method with Lahiri ayanamsa; ராகு and கேது are mean positions. A வாக்கிய ஜாதகம் can differ. The லக்னம் changes about every two hours, so a birth time a few minutes off can change it.</p>
   </div>
   <nav class="links">
     <a href="./">நாழிகை கடிகாரம் <span lang="en">The clock</span></a>

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { momentIn } from './birth.js';
 import { PLANETS, SIGNS, chartAt, dasaFrom, lagnaAt, sidereal } from './chart.js';
 import { adaippu, adaippuNote, birthPalan, passingPalan, remembrance } from './palan.js';
+import { pdf } from './sheet.js';
 import { A, STARS, ayanamsa, norm } from './panchang.js';
 
 const CHENNAI = { lat: 13.08, lng: 80.27 };
@@ -62,4 +63,13 @@ test('அடைப்பு: the 13 stars and months in Tamil almanacs', () => {
   assert.equal(by[0].length, 14);
   assert.match(adaippuNote({ star: 13, paadam: 4 }).title, /^2 மாதம்/);
   assert.match(adaippuNote({ star: 0, paadam: 1 }).title, /இல்லை/);
+});
+test('the PDF lists where each of its parts really begins', () => {
+  const file = pdf([new Uint8Array([255, 216, 255, 217]), new Uint8Array(300).fill(10)], 'மீனா'), text = Buffer.from(file).toString('latin1');
+  const table = Number(/startxref\n(\d+)/.exec(text)[1]);
+  assert.equal(text.slice(table, table + 4), 'xref');
+  const starts = [...text.slice(table).matchAll(/^(\d{10}) 00000 n $/gm)].map((m) => Number(m[1]));
+  assert.equal(starts.length, 9); // three, and three for each page
+  starts.forEach((from, i) => assert.ok(text.startsWith(`${i + 1} 0 obj`, from)));
+  assert.ok(text.includes('/Count 2') && text.includes('<feff0bae0bc00ba90bbe>'));
 });
