@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { momentIn } from './birth.js';
 import { PLANETS, SIGNS, chartAt, dasaFrom, lagnaAt, sidereal } from './chart.js';
-import { birthPalan, passingPalan, remembrance } from './palan.js';
-import { A, ayanamsa, norm } from './panchang.js';
+import { adaippu, birthPalan, passingPalan, remembrance } from './palan.js';
+import { A, STARS, ayanamsa, norm } from './panchang.js';
 
 const CHENNAI = { lat: 13.08, lng: 80.27 };
 // NASA JPL Horizons, apparent ecliptic longitude of date, 12:00 UT.
@@ -51,4 +51,13 @@ test('remembrance: the same Tamil month and திதி, the later one if there
   assert.equal(days[0], '2019-11-06');
   // Never in the past, and the day itself still counts in the morning.
   assert.equal(remembrance(at, CHENNAI, new Date('2019-11-06T03:00:00Z'))[0].date.toISOString().slice(0, 10), '2019-11-06');
+});
+test('அடைப்பு: the 13 stars and months in Tamil almanacs', () => {
+  const by = {};
+  STARS.forEach((name, i) => { (by[adaippu(i)] ??= []).push(name); });
+  assert.deepEqual(by[6], ['அவிட்டம்', 'சதயம்', 'பூரட்டாதி', 'உத்திரட்டாதி', 'ரேவதி']);
+  assert.deepEqual(by[4], ['ரோகிணி']);
+  assert.deepEqual(by[3], ['கார்த்திகை', 'உத்திரம்']);
+  assert.deepEqual(by[2], ['மிருகசீரிடம்', 'புனர்பூசம்', 'சித்திரை', 'விசாகம்', 'உத்திராடம்']);
+  assert.equal(by[0].length, 14);
 });

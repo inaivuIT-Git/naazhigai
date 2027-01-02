@@ -1,5 +1,5 @@
 // Network first so updates show up straight away; cache only as the offline fallback.
-const CACHE = 'nazhigai-v9';
+const CACHE = 'nazhigai-v10';
 const FILES = ['./', 'style.css', 'app.js', 'nazhigai.js', 'faces.js', 'settings.js', 'places.js', 'extras.js',
   'panchang.js', 'vendor/astronomy.min.js', 'about.html', 'privacy.html', 'birth.html', 'birth.js', 'birth-page.js', 'jathagam.html', 'jathagam.js', 'chart.js', 'palan.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png',
   'fonts/google-sans-tamil.woff2', 'fonts/lora-latin.woff2'];

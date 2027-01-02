@@ -1,7 +1,7 @@
 // What tradition says about a chart (chart.js): points it counts as good, and points to take care over.
 // Rules kept to widely shared ones. Nothing here foretells a death, an illness or a marriage. No DOM in here.
 import { PLANETS, SIGNS, sidereal } from './chart.js';
-import { tamilDate, thithiNo } from './panchang.js';
+import { STARS, tamilDate, thithiNo } from './panchang.js';
 import { solarDay } from './nazhigai.js';
 
 const DAY = 86400000;
@@ -66,13 +66,25 @@ export function birthPalan({ lagna, planets: p }, now) {
   return { good, careful };
 }
 
+/**
+ * அடைப்பு (தனிஷ்டா பஞ்சமி): months for the star at the time of passing, 0 for none. The list of 13 found in most
+ * Tamil almanacs. Others exist: an old verse gives 6, 3, 1½, 1 month and 15 days for அவிட்டம் to ரேவதி.
+ */
+const ADAIPPU = { 3: 4, 2: 3, 11: 3, 4: 2, 6: 2, 13: 2, 15: 2, 20: 2, 22: 6, 23: 6, 24: 6, 25: 6, 26: 6 };
+export const adaippu = (star) => ADAIPPU[star] ?? 0;
+
 /** For a passing: only what tradition says of the moment, never of the person or the family's future. */
 export function passingPalan({ planets: p }, thithi) {
   const good = [], careful = [];
   if (p.sun.sign >= 9 || p.sun.sign <= 2) good.push({ title: 'உத்தராயணம்', ta: 'சூரியன் வடக்கு நோக்கிச் செல்லும் காலம். பீஷ்மர் இதற்காகக் காத்திருந்தார் என்கிறது மகாபாரதம்', en: 'The half-year when the Sun moves north, which Bhishma waits for in the Mahabharata' });
   if (thithi <= 15) good.push({ title: 'வளர்பிறை', ta: 'நிலா வளரும் பட்சம்; ஒளியின் பாதை எனப்படும்', en: 'The waxing Moon, called the path of light' });
   if (thithi % 15 === 11) good.push({ title: 'ஏகாதசி', ta: 'திருமாலுக்கு உகந்த புனிதத் திதி', en: 'A day sacred to Vishnu' });
-  if ((p.moon.star === 22 && p.moon.paadam > 2) || p.moon.star > 22) careful.push({ title: 'அடைப்பு (அவிட்ட பஞ்சமி)', ta: 'அவிட்டத்தின் பின்பாதி முதல் ரேவதி வரை. சில குடும்பங்களில் இதற்கெனத் தனி வழக்கம் உண்டு; வீட்டுப் பெரியவர்களைக் கேளுங்கள்', en: 'The stars from the second half of அவிட்டம் to ரேவதி. Some families keep a custom for it, so ask your elders' });
+  const months = adaippu(p.moon.star);
+  if (months) careful.push({
+    title: `அடைப்பு: ${months} மாதம்`, months,
+    ta: `${STARS[p.moon.star]} நட்சத்திரத்துக்குப் பஞ்சாங்கங்களில் பரவலாகச் சொல்லப்படும் காலம். ${p.moon.star === 22 && p.moon.paadam < 3 ? 'சில நூல்கள் அவிட்டத்தின் பின்பாதியை மட்டுமே சேர்க்கின்றன. ' : ''}குடும்பத்துக்குக் குடும்பம் வழக்கம் மாறும்; வீட்டுப் பெரியவர்களைக் கேளுங்கள்`,
+    en: `The period almanacs commonly give for this star: ${months} months.${p.moon.star === 22 && p.moon.paadam < 3 ? ' Some texts count only the second half of அவிட்டம்.' : ''} Customs differ between families, so ask your elders`,
+  });
   return { good, careful };
 }
 

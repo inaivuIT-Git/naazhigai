@@ -39,7 +39,7 @@ const points = (list, items) => list.replaceChildren(...items.map(({ title, ta, 
 }));
 const row = (cells, className = '') => { const tr = el('tr', '', { className }); tr.append(...cells.map((c) => el('td', c))); return tr; };
 
-function show({ name, city, passing }, b) {
+function show({ name, city, passing, date: typedDate }, b) {
   const [lat, lng] = PLACES[city], now = new Date(), c = chartAt(b.at, lat, lng), { planets: p, lagna } = c;
   const date = (d) => d.toLocaleDateString('en-IN', { timeZone: zoneOf(city), day: 'numeric', month: 'short', year: 'numeric' });
   $('who').textContent = `${name ? `${name} · ` : ''}${passing ? 'மறைந்த நாழிகை' : 'பிறந்த நாழிகை'}`;
@@ -57,6 +57,11 @@ function show({ name, city, passing }, b) {
 
   const { good, careful } = passing ? passingPalan(c, thithiNo(b.at)) : birthPalan(c, now);
   if (passing) good.push({ title: 'எல்லா நாழிகையும் சமம்', ta: 'நேரத்தை விட, வாழ்ந்த வாழ்வும் நினைவுகளுமே பெரிது', en: 'The life that was lived, and its memory, matter more than the hour' });
+  for (const x of careful.filter((y) => y.months)) {
+    const [y, m, d] = typedDate.split('-').map(Number), last = new Date(Date.UTC(y, m - 1 + x.months + 1, 0)).getUTCDate();
+    const end = new Date(Date.UTC(y, m - 1 + x.months, Math.min(d, last))); // 31 August + 6 months is the end of February
+    x.title += ` · ${end.toLocaleDateString('en-IN', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })} வரை`;
+  }
   points($('good'), good);
   points($('careful'), careful);
   $('care').hidden = !careful.length;
