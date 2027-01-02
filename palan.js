@@ -75,17 +75,22 @@ export const adaippu = (star) => ADAIPPU[star] ?? 0;
 
 /** For a passing: only what tradition says of the moment, never of the person or the family's future. */
 export function passingPalan({ planets: p }, thithi) {
-  const good = [], careful = [];
+  const good = [];
   if (p.sun.sign >= 9 || p.sun.sign <= 2) good.push({ title: 'உத்தராயணம்', ta: 'சூரியன் வடக்கு நோக்கிச் செல்லும் காலம். பீஷ்மர் இதற்காகக் காத்திருந்தார் என்கிறது மகாபாரதம்', en: 'The half-year when the Sun moves north, which Bhishma waits for in the Mahabharata' });
   if (thithi <= 15) good.push({ title: 'வளர்பிறை', ta: 'நிலா வளரும் பட்சம்; ஒளியின் பாதை எனப்படும்', en: 'The waxing Moon, called the path of light' });
   if (thithi % 15 === 11) good.push({ title: 'ஏகாதசி', ta: 'திருமாலுக்கு உகந்த புனிதத் திதி', en: 'A day sacred to Vishnu' });
-  const months = adaippu(p.moon.star);
-  if (months) careful.push({
-    title: `அடைப்பு: ${months} மாதம்`, months,
-    ta: `${STARS[p.moon.star]} நட்சத்திரத்துக்குப் பஞ்சாங்கங்களில் பரவலாகச் சொல்லப்படும் காலம். ${p.moon.star === 22 && p.moon.paadam < 3 ? 'சில நூல்கள் அவிட்டத்தின் பின்பாதியை மட்டுமே சேர்க்கின்றன. ' : ''}குடும்பத்துக்குக் குடும்பம் வழக்கம் மாறும்; வீட்டுப் பெரியவர்களைக் கேளுங்கள்`,
-    en: `The period almanacs commonly give for this star: ${months} months.${p.moon.star === 22 && p.moon.paadam < 3 ? ' Some texts count only the second half of அவிட்டம்.' : ''} Customs differ between families, so ask your elders`,
-  });
-  return { good, careful };
+  return { good, careful: [] };
+}
+
+/** What to show under அடைப்பு for the Moon's place at a passing. Always an answer, also when there is none. */
+export function adaippuNote({ star, paadam }) {
+  const months = adaippu(star), half = star === 22 && paadam < 3, name = STARS[star];
+  if (!months) return { months, title: 'அடைப்பு இல்லை', ta: `${name} நட்சத்திரம் பஞ்சாங்கங்களின் அடைப்புப் பட்டியலில் இல்லை`, en: 'This star is not among the 13 that almanacs commonly list' };
+  return {
+    months, title: `${months} மாதம்`,
+    ta: `${name} நட்சத்திரத்துக்குப் பஞ்சாங்கங்களில் பரவலாகச் சொல்லப்படும் காலம். ${half ? 'சில நூல்கள் அவிட்டத்தின் பின்பாதியை மட்டுமே சேர்க்கின்றன. ' : ''}குடும்பத்துக்குக் குடும்பம் வழக்கம் மாறும்; வீட்டுப் பெரியவர்களைக் கேளுங்கள்`,
+    en: `The period almanacs commonly give for this star: ${months} months.${half ? ' Some texts count only the second half of அவிட்டம்.' : ''} Customs differ between families, so ask your elders`,
+  };
 }
 
 /**

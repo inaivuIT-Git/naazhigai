@@ -1,7 +1,7 @@
 import { birthDetails } from './birth.js';
 import { PLANETS, SIGNS, YOGAS, chartAt, dasaFrom } from './chart.js';
 import { JAAMAM, WEEKDAYS, tamilDigits } from './nazhigai.js';
-import { birthPalan, passingPalan, remembrance } from './palan.js';
+import { adaippuNote, birthPalan, passingPalan, remembrance } from './palan.js';
 import { MONTHS, STARS, thithiNo } from './panchang.js';
 import { PLACES, findCity, zoneOf } from './places.js';
 import { cleanSettings } from './settings.js';
@@ -57,10 +57,15 @@ function show({ name, city, passing, date: typedDate }, b) {
 
   const { good, careful } = passing ? passingPalan(c, thithiNo(b.at)) : birthPalan(c, now);
   if (passing) good.push({ title: 'எல்லா நாழிகையும் சமம்', ta: 'நேரத்தை விட, வாழ்ந்த வாழ்வும் நினைவுகளுமே பெரிது', en: 'The life that was lived, and its memory, matter more than the hour' });
-  for (const x of careful.filter((y) => y.months)) {
-    const [y, m, d] = typedDate.split('-').map(Number), last = new Date(Date.UTC(y, m - 1 + x.months + 1, 0)).getUTCDate();
-    const end = new Date(Date.UTC(y, m - 1 + x.months, Math.min(d, last))); // 31 August + 6 months is the end of February
-    x.title += ` · ${end.toLocaleDateString('en-IN', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })} வரை`;
+  $('adaippu').hidden = !passing;
+  if (passing) {
+    const note = adaippuNote(p.moon);
+    if (note.months) {
+      const [y, m, d] = typedDate.split('-').map(Number), last = new Date(Date.UTC(y, m - 1 + note.months + 1, 0)).getUTCDate();
+      const end = new Date(Date.UTC(y, m - 1 + note.months, Math.min(d, last))); // 31 August + 6 months is the end of February
+      note.title += ` · ${end.toLocaleDateString('en-IN', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })} வரை`;
+    }
+    points($('closed'), [note]);
   }
   points($('good'), good);
   points($('careful'), careful);

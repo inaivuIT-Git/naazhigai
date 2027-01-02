@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { momentIn } from './birth.js';
 import { PLANETS, SIGNS, chartAt, dasaFrom, lagnaAt, sidereal } from './chart.js';
-import { adaippu, birthPalan, passingPalan, remembrance } from './palan.js';
+import { adaippu, adaippuNote, birthPalan, passingPalan, remembrance } from './palan.js';
 import { A, STARS, ayanamsa, norm } from './panchang.js';
 
 const CHENNAI = { lat: 13.08, lng: 80.27 };
@@ -41,7 +41,7 @@ test('every birth gets good and careful points, in both languages', () => {
     assert.ok(r.good.length && r.careful.length);
     for (const x of [...r.good, ...r.careful]) assert.ok(x.title && x.ta && x.en && !/undefined/.test(x.title + x.ta + x.en));
     for (const k in PLANETS) assert.ok(c.planets[k].house >= 1 && c.planets[k].house <= 12);
-    for (const x of passingPalan(c, 11).careful) assert.match(x.title, /அடைப்பு/);
+    for (const x of [adaippuNote(c.planets.moon), ...passingPalan(c, 11).good]) assert.ok(x.title && x.ta && x.en && !/undefined/.test(x.title + x.ta + x.en));
   }
 });
 test('remembrance: the same Tamil month and திதி, the later one if there are two', () => {
@@ -60,4 +60,6 @@ test('அடைப்பு: the 13 stars and months in Tamil almanacs', () => {
   assert.deepEqual(by[3], ['கார்த்திகை', 'உத்திரம்']);
   assert.deepEqual(by[2], ['மிருகசீரிடம்', 'புனர்பூசம்', 'சித்திரை', 'விசாகம்', 'உத்திராடம்']);
   assert.equal(by[0].length, 14);
+  assert.match(adaippuNote({ star: 13, paadam: 4 }).title, /^2 மாதம்/);
+  assert.match(adaippuNote({ star: 0, paadam: 1 }).title, /இல்லை/);
 });
