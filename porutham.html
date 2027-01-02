@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>பத்துப் பொருத்தம் · Marriage matching</title>
+<meta name="description" content="இருவரின் பிறந்த தேதி, நேரம், ஊரிலிருந்து பத்துப் பொருத்தம். Free 10 porutham marriage matching from two birth times, no sign-up.">
+<link rel="canonical" href="https://naazhigai.inaivuit.com/porutham">
+<meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10162e" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/google-sans-tamil.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<style>
+  main { max-width: 560px; margin: 0 auto; align-items: stretch; justify-content: flex-start; gap: 18px; padding-inline: 16px; }
+  h1 { font-size: clamp(1.5rem, 7vw, 2rem); line-height: 1.4; }
+  h1 + p, #result p { line-height: 1.6; }
+  h2 { font-size: 1.2rem; line-height: 1.45; margin-top: 12px; overflow-wrap: anywhere; }
+  [lang=en] { color: var(--soft); }
+  h2 [lang=en] { font-size: .9rem; font-weight: 400; }
+  form { display: grid; gap: 22px; }
+  fieldset { display: grid; gap: 12px; }
+  form label { display: grid; gap: 4px; font-size: .95rem; line-height: 1.5; }
+  form label [lang=en] { font-size: .85rem; }
+  legend { font-size: 1.15rem; font-weight: 650; color: var(--ink); }
+  legend [lang=en] { font-size: .9rem; font-weight: 400; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .main { width: 100%; flex-direction: column; justify-content: center; line-height: 1.45; min-height: 54px; padding-block: 5px; font-weight: 650; background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .main [lang=en] { color: inherit; font-weight: 400; }
+  .main:disabled { opacity: .5; }
+  #problem, #pdf-problem { color: var(--accent); font-weight: 600; }
+  #result { display: grid; gap: 14px; scroll-margin-top: 12px; }
+  #result > * { min-width: 0; }
+  .count { font-size: clamp(1.5rem, 7vw, 2.1rem); font-weight: 700; line-height: 1.4; color: var(--accent); }
+  .ten { list-style: none; margin: 0; padding: 0; }
+  .ten li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 12px; padding: 12px 0; border-bottom: 1px solid var(--line); line-height: 1.55; }
+  .ten i { width: 20px; height: 20px; margin-top: 3px; border: 2px solid var(--ink); border-radius: 50%; }
+  .ten .yes i { background: var(--ink); }
+  .ten .half i { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
+  .ten .head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+  .ten .no em { color: var(--accent); }
+  .ten em { font-style: normal; font-weight: 600; }
+  .ten span { display: block; }
+  .ten [lang=en] { font-size: .9rem; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { text-align: left; padding: 7px 8px 7px 0; border-bottom: 1px solid var(--line); line-height: 1.45; vertical-align: top; overflow-wrap: anywhere; }
+  th { font-weight: 400; color: var(--soft); white-space: nowrap; font-size: .88rem; }
+  nav.links a:not(.plain) { display: inline-block; padding: 9px 0; line-height: 1.6; }
+  [hidden] { display: none !important; }
+  @media (prefers-color-scheme: dark) { :root { --paper: #10162e; --accent: #ffb03a; --ink: #f2efe4; color-scheme: dark; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>பத்துப் பொருத்தம்</h1>
+    <p>இருவரின் பிறந்த நேரத்தைக் கொண்டு, மரபு சொல்லும் பத்துப் பொருத்தங்களைப் பாருங்கள். <span lang="en">See how two birth stars compare in the ten matches of Tamil tradition.</span></p>
+  </header>
+  <form id="ask">
+    <fieldset>
+      <legend>பெண் <span lang="en">Bride</span></legend>
+      <label><span>பெயர் <span lang="en">Name (optional)</span></span><input id="girl-name" type="text" maxlength="30" autocomplete="off"></label>
+      <div class="two">
+        <label><span>பிறந்த தேதி <span lang="en">Date</span></span><input id="girl-date" type="date" min="1910-01-01" required></label>
+        <label><span>பிறந்த நேரம் <span lang="en">Time</span></span><input id="girl-clock" type="time" required></label>
+      </div>
+      <label><span>பிறந்த ஊர் <span lang="en">City, or the nearest one listed</span></span><input id="girl-city" type="text" list="cities" autocomplete="off" placeholder="சேலம் / Salem" required></label>
+    </fieldset>
+    <fieldset>
+      <legend>ஆண் <span lang="en">Groom</span></legend>
+      <label><span>பெயர் <span lang="en">Name (optional)</span></span><input id="boy-name" type="text" maxlength="30" autocomplete="off"></label>
+      <div class="two">
+        <label><span>பிறந்த தேதி <span lang="en">Date</span></span><input id="boy-date" type="date" min="1910-01-01" required></label>
+        <label><span>பிறந்த நேரம் <span lang="en">Time</span></span><input id="boy-clock" type="time" required></label>
+      </div>
+      <label><span>பிறந்த ஊர் <span lang="en">City, or the nearest one listed</span></span><input id="boy-city" type="text" list="cities" autocomplete="off" placeholder="சேலம் / Salem" required></label>
+    </fieldset>
+    <datalist id="cities"></datalist>
+    <div>
+      <button id="show" class="plain main" disabled>பொருத்தம் பார் <span lang="en">Compare</span></button>
+      <p id="problem" class="note" role="alert"></p>
+      <p class="fine">நீங்கள் தரும் விவரங்கள் உங்கள் கருவியை விட்டு வெளியே செல்லாது. <span lang="en">The details stay on this device. They are not sent or saved.</span></p>
+    </div>
+  </form>
+  <div id="result" hidden>
+    <section><h2 id="who" tabindex="-1"></h2><p class="count" id="count"></p><p id="verdict"></p><p class="note" id="near"></p></section>
+    <div><button type="button" id="pdf" class="plain main">PDF பதிவிறக்கு <span lang="en">Download PDF</span></button><p id="pdf-problem" class="note" role="alert"></p></div>
+    <ul class="ten" id="ten"></ul>
+    <p class="fine" id="belief">இது மரபு நம்பிக்கை; மணவாழ்வு எப்படி அமையும் என்பதை இது முடிவு செய்வதில்லை. இருவரின் சம்மதமும், மரியாதையும், புரிதலுமே பெரிது. <span lang="en">This is a traditional belief. It does not decide how a marriage will go: consent, respect and understanding matter more.</span></p>
+    <section><h2>இருவரின் விவரம் <span lang="en">The two birth stars</span></h2><table id="facts"></table></section>
+    <p class="fine" id="method" lang="en">திருக்கணித method with Lahiri ayanamsa; a வாக்கிய ஜாதகம் can differ. Books and families differ on some rules; where they do, the match counts as ½. A full horoscope comparison looks at more than these ten.</p>
+  </div>
+  <nav class="links">
+    <a href="./">நாழிகை கடிகாரம் <span lang="en">The clock</span></a>
+    <a href="jathagam.html">ஜாதகக் கட்டம் <span lang="en">Birth and remembrance chart</span></a>
+    <a href="privacy.html">தனியுரிமை <span lang="en">Privacy</span></a>
+  </nav>
+</main>
+<script type="module" src="porutham-page.js"></script>
+</body>
+</html>

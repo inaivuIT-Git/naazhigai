@@ -48,7 +48,7 @@
   td, th { text-align: left; padding: 7px 6px 7px 0; border-bottom: 1px solid var(--line); line-height: 1.45; vertical-align: top; }
   summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 650; }
   tr.now td { color: var(--accent); font-weight: 650; }
-  nav.links a { display: inline-block; padding: 9px 0; line-height: 1.6; }
+  nav.links a:not(.plain) { display: inline-block; padding: 9px 0; line-height: 1.6; }
   [hidden] { display: none !important; }
   @media (prefers-color-scheme: dark) { :root { --paper: #10162e; --accent: #ffb03a; --ink: #f2efe4; color-scheme: dark; } }
 </style>
@@ -94,6 +94,7 @@
   <nav class="links">
     <a href="./">நாழிகை கடிகாரம் <span lang="en">The clock</span></a>
     <a href="birth.html">பிறந்த நாழிகை அட்டை <span lang="en">Birth card</span></a>
+    <a href="porutham.html">பத்துப் பொருத்தம் <span lang="en">Marriage matching</span></a>
     <a href="privacy.html">தனியுரிமை <span lang="en">Privacy</span></a>
   </nav>
 </main>

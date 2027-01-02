@@ -203,7 +203,15 @@ public class PhoneTest {
         assertTrue(js(app, "document.getElementById('closed').textContent").contains("2 மாதம் · 1 Mar 2027 வரை"));
         Thread.sleep(1500);
         save(test.getUiAutomation().takeScreenshot(), "passing");
-        shell("rm -f /sdcard/Download/ninaivu-kattam.pdf");
+        keepPdf(app, "ninaivu-kattam.pdf", "pdf");
+        assertEquals("false", js(app, "document.getElementById('result').hidden")); // the chart is still there
+        assertEquals("\"\"", js(app, "document.getElementById('pdf-problem').textContent"));
+        test.runOnMainSync(app::finish);
+    }
+
+    /** Presses the page's PDF button, then Save on Android's own screen, and looks at the file that was kept. */
+    private void keepPdf(MainActivity app, String file, String shot) throws Exception {
+        shell("rm -f /sdcard/Download/" + file);
         js(app, "document.getElementById('pdf').click()");
         boolean pressed = false;
         for (int i = 0; i < 40 && !pressed; i++) {
@@ -212,17 +220,37 @@ public class PhoneTest {
             if (screen == null || context.getPackageName().equals(String.valueOf(screen.getPackageName()))) continue;
             for (AccessibilityNodeInfo n : screen.findAccessibilityNodeInfosByText("Save"))
                 if (!pressed && n.isClickable() && n.isEnabled() && "save".equalsIgnoreCase(String.valueOf(n.getText()))) {
-                    save(test.getUiAutomation().takeScreenshot(), "pdf-save");
+                    save(test.getUiAutomation().takeScreenshot(), shot + "-save");
                     pressed = n.performAction(AccessibilityNodeInfo.ACTION_CLICK);
                 }
         }
         Thread.sleep(1500);
-        save(test.getUiAutomation().takeScreenshot(), "pdf-saved");
+        save(test.getUiAutomation().takeScreenshot(), shot + "-saved");
         assertTrue("found the Save button", pressed);
-        String size = shell("stat -c %s /sdcard/Download/ninaivu-kattam.pdf").trim();
+        String size = shell("stat -c %s /sdcard/Download/" + file).trim();
         assertTrue("kept: " + size, size.matches("\\d+") && Integer.parseInt(size) > 200_000);
         assertFalse("no copy stays in the app", new File(context.getCacheDir(), "chart.pdf").exists());
-        assertEquals("false", js(app, "document.getElementById('result').hidden")); // the chart is still there
+    }
+
+    /** Opens the matching page from the clock, compares two people and keeps the PDF. */
+    @Test
+    public void porutham() throws Exception {
+        MainActivity app = (MainActivity) test.startActivitySync(new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        until(app, "!!document.querySelector('a[href=\"porutham.html\"]') && !!document.getElementById('time').textContent");
+        js(app, "document.querySelector('a[href=\"porutham.html\"]').click()");
+        until(app, "!!document.getElementById('ten') && !document.getElementById('show').disabled");
+        js(app, "Object.entries({girl: ['மீனா', '1997-08-14', '07:45', 'madurai'], boy: ['குமார்', '1994-02-04', '04:30', 'salem']}).forEach(([who, v]) =>"
+                + "['name', 'date', 'clock', 'city'].forEach((f, i) => { document.getElementById(who + '-' + f).value = v[i]; })); document.getElementById('show').click()");
+        until(app, "!document.getElementById('result').hidden");
+        assertEquals("\"10-க்கு 6 பொருத்தம்\"", js(app, "document.getElementById('count').textContent"));
+        assertEquals("10", js(app, "document.querySelectorAll('#ten li').length"));
+        assertEquals("nothing wider than the phone", "true", js(app, "document.documentElement.scrollWidth <= innerWidth"));
+        Thread.sleep(1500);
+        save(test.getUiAutomation().takeScreenshot(), "porutham");
+        keepPdf(app, "porutham.pdf", "match");
+        js(app, "document.getElementById('ten').scrollIntoView()");
+        Thread.sleep(1000);
+        save(test.getUiAutomation().takeScreenshot(), "ten");
         assertEquals("\"\"", js(app, "document.getElementById('pdf-problem').textContent"));
         test.runOnMainSync(app::finish);
     }

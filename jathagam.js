@@ -5,7 +5,7 @@ import { adaippuNote, birthPalan, passingPalan, remembrance } from './palan.js';
 import { MONTHS, STARS, thithiNo } from './panchang.js';
 import { PLACES, findCity, zoneOf } from './places.js';
 import { cleanSettings } from './settings.js';
-import { makeSheet } from './sheet.js';
+import { keepPdf, makeSheet } from './sheet.js';
 
 const $ = (id) => document.getElementById(id);
 const kind = $('ask').elements.kind;
@@ -143,29 +143,16 @@ function sheet() {
     ],
   };
 }
-const android = globalThis.NaazhigaiAndroid; // set by the Android app (android/)
 $('pdf').addEventListener('click', async () => {
   $('pdf').disabled = true;
   $('pdf-problem').textContent = '';
   try {
-    const file = await makeSheet(sheet()), name = kind.value === 'passing' ? 'ninaivu-kattam.pdf' : 'jathagam.pdf';
-    if (android) {
-      const reader = new FileReader();
-      await new Promise((ok, no) => { reader.onload = ok; reader.onerror = no; reader.readAsDataURL(file); });
-      android.savePdf(reader.result.split(',')[1], name);
-    } else {
-      const url = URL.createObjectURL(file);
-      const link = el('a', '', { href: url, download: name });
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-    }
+    await keepPdf(await makeSheet(sheet()), kind.value === 'passing' ? 'ninaivu-kattam.pdf' : 'jathagam.pdf');
   } catch { $('pdf-problem').textContent = 'PDF உருவாக்க முடியவில்லை. மீண்டும் முயலுங்கள். (The PDF could not be made. Please try again.)'; }
   $('pdf').disabled = false;
 });
 // A chart for a birth must not stay on screen under "passing", or the other way round.
 $('ask').addEventListener('change', (e) => { if (e.target.name === 'kind') $('result').hidden = true; });
 const paper = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
-android?.setPaper(paper, matchMedia('(prefers-color-scheme: dark)').matches);
+globalThis.NaazhigaiAndroid?.setPaper(paper, matchMedia('(prefers-color-scheme: dark)').matches);
 $('show').disabled = false; // until now a tap would have reloaded the page with the details in its address
