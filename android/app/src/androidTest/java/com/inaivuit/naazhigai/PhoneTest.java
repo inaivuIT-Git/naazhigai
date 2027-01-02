@@ -183,6 +183,26 @@ public class PhoneTest {
         test.runOnMainSync(app::finish);
     }
 
+    /** Pictures of the real app for the Play Store page. */
+    @Test
+    public void storePictures() throws Exception {
+        MainActivity app = (MainActivity) test.startActivitySync(new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        for (String face : new String[] {"classic", "wheel", "rings", "vattil"}) {
+            until(app, "!!document.getElementById('time')?.textContent");
+            js(app, "document.querySelector('[name=face][value=" + face + "]').click()");
+            Thread.sleep(1500);
+            save(test.getUiAutomation().takeScreenshot(), "store-" + face);
+        }
+        js(app, "document.querySelector('[name=face][value=classic]').click()");
+        js(app, "document.getElementById('phone').open = true; document.getElementById('phone').scrollIntoView()");
+        Thread.sleep(1500);
+        save(test.getUiAutomation().takeScreenshot(), "store-phone");
+        js(app, "document.getElementById('more').open = true; document.querySelector('[name=bell]').closest('fieldset').scrollIntoView()");
+        Thread.sleep(1500);
+        save(test.getUiAutomation().takeScreenshot(), "store-bell");
+        test.runOnMainSync(app::finish);
+    }
+
     private String js(MainActivity app, String code) throws Exception {
         var answer = new java.util.concurrent.ArrayBlockingQueue<String>(1);
         test.runOnMainSync(() -> app.web.evaluateJavascript(code, v -> answer.add(String.valueOf(v))));

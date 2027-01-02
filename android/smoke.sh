@@ -7,12 +7,17 @@ adb root
 adb wait-for-device
 adb install -r apk/debug/app-debug.apk
 adb install -r apk/androidTest/debug/app-debug-androidTest.apk
+# Mid-morning on தமிழ்ப் புத்தாண்டு in Chennai, so the pictures look as they would there.
+adb shell settings put global auto_time 0
+adb shell settings put global auto_time_zone 0
+adb shell cmd alarm set-timezone Asia/Kolkata
+adb shell date "@1807677900"
 adb logcat -c
 adb shell am start -W -n $APP/.MainActivity
 sleep 25
 adb exec-out screencap -p > shots/app.png
 adb shell am instrument -w --no-hidden-api-checks $APP.test/androidx.test.runner.AndroidJUnitRunner | tee shots/test.txt
-for f in widget0 widget1 widget2 widget3 scenes wide birth share; do adb pull /sdcard/Android/data/$APP/files/$f.png shots/ || true; done
+for f in widget0 widget1 widget2 widget3 scenes wide birth share store-classic store-wheel store-rings store-vattil store-phone store-bell; do adb pull /sdcard/Android/data/$APP/files/$f.png shots/ || true; done
 grep -q '^OK' shots/test.txt
 
 # The wallpaper, on the real home screen.
