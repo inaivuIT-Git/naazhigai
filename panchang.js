@@ -11,12 +11,12 @@ export const STARS = ['அசுவினி', 'பரணி', 'கார்த�
 // The astronomy library is the largest file here, so it loads on its own, after the clock is up.
 // Browsers get it as a global; Node (the tests) gets it as the module's default export.
 const lib = await import('./vendor/astronomy.min.js');
-const A = globalThis.Astronomy ?? lib.default;
+export const A = globalThis.Astronomy ?? lib.default;
 
-const norm = (x) => ((x % 360) + 360) % 360;
+export const norm = (x) => ((x % 360) + 360) % 360;
 const diff = (a, b) => norm(a - b + 180) - 180;
 /** Lahiri ayanamsa; linear precession is accurate to arcseconds this century. */
-const ayanamsa = (d) => 23.85709 + ((d - Date.UTC(2000, 0, 1, 12)) / (365.25 * DAY)) * 0.0139697;
+export const ayanamsa = (d) => 23.85709 + ((d - Date.UTC(2000, 0, 1, 12)) / (365.25 * DAY)) * 0.0139697;
 const sun = (d) => A.SunPosition(d).elon;
 const moon = (d) => A.EclipticGeoMoon(d).lon;
 const sunSidereal = (d) => norm(sun(d) - ayanamsa(d));
@@ -33,9 +33,10 @@ function bisect(f, lo, hi) {
   return new Date(b);
 }
 
+export const thithiNo = (d) => Math.floor(elongation(d) / 12) + 1;
 /** 1–30: 15 = பௌர்ணமி, 30 = அமாவாசை. */
 export function thithiAt(now) {
-  const n = Math.floor(elongation(now) / 12) + 1;
+  const n = thithiNo(now);
   const until = bisect((d) => diff(elongation(d), (n * 12) % 360), now, new Date(now.getTime() + 30 * HOUR));
   const name = n === 15 ? 'பௌர்ணமி' : n === 30 ? 'அமாவாசை'
     : `${n > 15 ? 'தேய்பிறை' : 'வளர்பிறை'} ${THITHI[(n - 1) % 15]}`;
