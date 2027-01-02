@@ -12,6 +12,8 @@ adb shell settings put global auto_time 0
 adb shell settings put global auto_time_zone 0
 adb shell cmd alarm set-timezone Asia/Kolkata
 adb shell date "@1807677900"
+# Another app's "isn't responding" box would cover what is being tested. Our own hangs are looked for in the log, at the end.
+adb shell settings put global hide_error_dialogs 1
 adb logcat -c
 adb shell am start -W -n $APP/.MainActivity
 sleep 25
@@ -53,4 +55,5 @@ sleep 3
 adb exec-out screencap -p > shots/bell.png
 adb logcat -d | grep -E 'chromium|AndroidRuntime|naazhigai|System.out' | tail -80 > shots/log.txt || true
 grep "NotificationRecord.*pkg=$APP" shots/notifications.txt | grep -q 'bell-mani'
-! grep -q 'FATAL EXCEPTION' shots/log.txt
+adb logcat -d > all.txt
+if grep -E "FATAL EXCEPTION|ANR in $APP" all.txt; then exit 1; fi
